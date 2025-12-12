@@ -1,0 +1,83 @@
+# Go Binaries
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+bin/
+dist/
+build/
+
+# Test binary and coverage
+*.test
+*.out
+coverage.txt
+coverage.html
+*.prof
+*.pprof
+
+# Go workspace
+go.work
+go.work.sum
+
+# Dependencies
+vendor/
+
+# IDEs and Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.settings/
+.classpath
+
+# OS Files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Environment and Secrets
+.env
+.env.local
+.env.*.local
+*.env
+secrets.yml
+config/secrets/
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.bak
+
+# Logs
+*.log
+logs/
+
+# Build artifacts
+_build/
+_output/
+
+# Documentation builds
+docs/_build/
+docs/.buildinfo
+site/
+
+# Debugging
+debug
+__debug_bin
+.vscode/launch.json
+
+# Cache
+.cache/
+*.cache
+
+# Test artifacts
+testdata/output/
+.test/
