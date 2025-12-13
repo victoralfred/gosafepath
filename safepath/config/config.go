@@ -240,10 +240,12 @@ func (c *Config) Clone() *Config {
 	return &clone
 }
 
-// Validate checks if the configuration is valid.
-// Returns an error if the configuration contains invalid values.
+// Validate normalizes the configuration to ensure all values are valid.
+// It corrects invalid values in place (e.g., negative values are set to 0,
+// conflicting options are resolved). This method always succeeds and returns nil.
+// For a non-modifying validation check, use ValidateStrict().
 func (c *Config) Validate() error {
-	// Validate symlink settings
+	// Normalize symlink settings
 	if c.FollowSymlinks && !c.AllowSymlinks {
 		// Can't follow symlinks if they're not allowed
 		c.FollowSymlinks = false
@@ -253,7 +255,7 @@ func (c *Config) Validate() error {
 		c.MaxSymlinkDepth = 0
 	}
 
-	// Validate cache settings
+	// Normalize cache settings
 	if c.CacheSize < 0 {
 		c.CacheSize = 0
 	}
@@ -262,7 +264,7 @@ func (c *Config) Validate() error {
 		c.CacheSize = 0 // No point in having cache size if caching is disabled
 	}
 
-	// Validate path length
+	// Normalize path length
 	if c.MaxPathLength < 0 {
 		c.MaxPathLength = 0
 	}

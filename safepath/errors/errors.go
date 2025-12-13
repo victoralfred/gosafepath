@@ -158,7 +158,11 @@ func NewValidationErrorWithDetails(path, reason, details string, err error) *Val
 
 // IsSecurityViolation checks if an error represents a security violation.
 // This includes path escapes, symlink escapes, and bypass attempts.
+// Returns false if err is nil.
 func IsSecurityViolation(err error) bool {
+	if err == nil {
+		return false
+	}
 	return errors.Is(err, ErrPathEscape) ||
 		errors.Is(err, ErrSymlinkEscape) ||
 		errors.Is(err, ErrBypassAttempt) ||
@@ -168,14 +172,22 @@ func IsSecurityViolation(err error) bool {
 
 // IsConfigurationError checks if an error represents a configuration issue.
 // This includes invalid base directories and configuration validation errors.
+// Returns false if err is nil.
 func IsConfigurationError(err error) bool {
+	if err == nil {
+		return false
+	}
 	return errors.Is(err, ErrBaseDirNotExist) ||
 		errors.Is(err, ErrBaseDirNotDir)
 }
 
 // IsValidationError checks if an error represents a path validation failure.
 // This includes various validation failures that aren't security violations.
+// Returns false if err is nil.
 func IsValidationError(err error) bool {
+	if err == nil {
+		return false
+	}
 	return errors.Is(err, ErrInvalidPath) ||
 		errors.Is(err, ErrInvalidExtension) ||
 		errors.Is(err, ErrPathTooLong) ||
