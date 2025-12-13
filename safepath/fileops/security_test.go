@@ -14,7 +14,7 @@ import (
 	"github.com/victoralfred/gowritter/safepath/validator"
 )
 
-const windows_os = "windows"
+const windowsOs = "windows"
 
 // setupSecurityTest creates a test environment with a base directory and a target outside it.
 func setupSecurityTest(t *testing.T) (*validator.Validator, audit.Auditor, string, string, func()) {
@@ -91,7 +91,7 @@ func TestPathTraversal_Classic(t *testing.T) {
 		}
 
 		// Add Windows-style attacks only on Windows
-		if runtime.GOOS == windows_os {
+		if runtime.GOOS == windowsOs {
 			attacks = append(attacks,
 				"..\\"+strings.ReplaceAll(relPath, "/", "\\")+"\\sensitive.txt",
 				"..\\..\\..\\etc\\passwd",
@@ -186,7 +186,7 @@ func TestPathTraversal_NullBytes(t *testing.T) {
 
 // TestPathTraversal_Symlink tests symlink-based path traversal.
 func TestPathTraversal_Symlink(t *testing.T) {
-	if runtime.GOOS == windows_os {
+	if runtime.GOOS == windowsOs {
 		t.Skip("Symlink tests may not work on Windows without special permissions")
 	}
 
@@ -300,7 +300,7 @@ func TestPathTraversal_Walk(t *testing.T) {
 
 	// Walk should not escape
 	visited := make(map[string]bool)
-	err = Walk(v, aud, ".", func(path string, info os.FileInfo, err error) error {
+	err = Walk(v, aud, ".", func(path string, _ os.FileInfo, err error) error {
 		if err != nil {
 			return err
 		}
@@ -337,7 +337,7 @@ func TestPathTraversal_WalkDir(t *testing.T) {
 
 	// WalkDir should not escape
 	visited := make(map[string]bool)
-	err = WalkDir(v, aud, ".", func(path string, d os.DirEntry, err error) error {
+	err = WalkDir(v, aud, ".", func(path string, _ os.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
@@ -545,7 +545,7 @@ func TestEdgeCases_ConcurrentOperations(t *testing.T) {
 
 // TestEdgeCases_RaceCondition tests race conditions with symlinks.
 func TestEdgeCases_RaceCondition(t *testing.T) {
-	if runtime.GOOS == windows_os {
+	if runtime.GOOS == windowsOs {
 		t.Skip("Symlink tests may not work on Windows")
 	}
 
@@ -658,7 +658,7 @@ func TestEdgeCases_PathSeparatorMixing(t *testing.T) {
 	}
 
 	// Mix path separators (especially on Windows)
-	if runtime.GOOS == windows_os {
+	if runtime.GOOS == windowsOs {
 		attacks := []string{
 			"test\\..\\..\\etc\\passwd",
 			"test/..\\..\\etc\\passwd",

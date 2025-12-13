@@ -565,7 +565,7 @@ func TestWalkDir(t *testing.T) {
 
 	// Walk directory
 	count := 0
-	err = WalkDir(v, aud, ".", func(path string, d os.DirEntry, err error) error {
+	err = WalkDir(v, aud, ".", func(_ string, _ os.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}

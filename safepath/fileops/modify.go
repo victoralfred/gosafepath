@@ -14,9 +14,7 @@ import (
 //
 // The path is validated before removal, and the access is audited.
 func Remove(v *validator.Validator, aud audit.Auditor, path string) error {
-	return validateAndAuditWithErrorHandler(v, aud, "Remove", path, func(canonicalPath string) error {
-		return os.Remove(canonicalPath)
-	})
+	return validateAndAuditWithErrorHandler(v, aud, "Remove", path, os.Remove)
 }
 
 // RemoveAll removes path and any children it contains.

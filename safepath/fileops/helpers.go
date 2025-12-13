@@ -44,7 +44,7 @@ func validateAndAudit(v *validator.Validator, aud audit.Auditor, operation, path
 }
 
 // logError logs an error event for a file operation.
-func logError(aud audit.Auditor, operation, canonicalPath, originalPath, errMsg string) {
+func logError(aud audit.Auditor, operation, canonicalPath, _, errMsg string) {
 	if aud != nil {
 		aud.LogError(&audit.ErrorEvent{
 			Timestamp:   time.Now(),
