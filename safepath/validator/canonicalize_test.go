@@ -15,11 +15,11 @@ func TestCanonicalize(t *testing.T) {
 	tmpDir := t.TempDir()
 
 	tests := []struct {
-		name     string
-		baseDir  string
-		path     string
-		wantErr  error
-		checkFn  func(string) bool
+		name    string
+		baseDir string
+		path    string
+		wantErr error
+		checkFn func(string) bool
 	}{
 		{
 			name:    "valid relative path",
@@ -339,8 +339,8 @@ func TestValidatePathComponents(t *testing.T) {
 			wantErr: nil, // After cleaning, .. is resolved
 		},
 		{
-			name: "very long component",
-			path: "path/" + strings.Repeat("a", 300) + "/file.txt",
+			name:    "very long component",
+			path:    "path/" + strings.Repeat("a", 300) + "/file.txt",
 			wantErr: sperrors.ErrInvalidPath,
 		},
 	}
