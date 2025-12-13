@@ -397,6 +397,16 @@ func WithCacheSize(size int) config.Option {
 	return config.WithCacheSize(size)
 }
 
+// WithBypassDetection enables or disables bypass attempt detection.
+func WithBypassDetection(enable bool) config.Option {
+	return config.WithBypassDetection(enable)
+}
+
+// WithAbsolutePaths allows or disallows absolute paths.
+func WithAbsolutePaths(allow bool) config.Option {
+	return config.WithAbsolutePaths(allow)
+}
+
 // ============================================================================
 // Re-export common error types
 // ============================================================================
