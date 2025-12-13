@@ -41,17 +41,6 @@ linters:
           deny:
             - pkg: io/ioutil
               desc: io/ioutil is deprecated, use io or os instead
-        Main:
-          list-mode: lax
-          allow:
-            - $gostd
-            - github.com/voseghale/gowritter/safepath/audit
-            - github.com/voseghale/gowritter/safepath/config
-            - github.com/voseghale/gowritter/safepath/errors
-            - github.com/voseghale/gowritter/safepath/internal/pathutil
-            - github.com/voseghale/gowritter/safepath/validator
-          files:
-            - "**/main.go"
     dupl:
       threshold: 100
     exhaustive:
@@ -126,11 +115,6 @@ linters:
         text: G204
       - linters:
           - depguard
-        path: safepath/validator/.*\.go$
-        text: is not allowed from list 'Main'
-      - linters:
-          - depguard
-        path: safepath/config/.*\.go$
         text: is not allowed from list 'Main'
     paths:
       - third_party$
