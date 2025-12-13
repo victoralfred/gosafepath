@@ -548,7 +548,7 @@ func TestValidatorWithSymlinkResolution(t *testing.T) {
 	}
 }
 
-// Helper function to setup test directory
+// Helper function to setup test directory.
 func setupValidatorTest(t *testing.T) (string, func()) {
 	t.Helper()
 
@@ -576,7 +576,7 @@ func setupValidatorTest(t *testing.T) (string, func()) {
 	return baseDir, cleanup
 }
 
-// Benchmark tests
+// Benchmark tests.
 func BenchmarkValidatorValidatePath(b *testing.B) {
 	baseDir, err := os.MkdirTemp("", "bench-*")
 	if err != nil {

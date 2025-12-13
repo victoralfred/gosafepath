@@ -711,7 +711,7 @@ func TestInspectSymlink(t *testing.T) {
 	}
 }
 
-// Benchmark tests
+// Benchmark tests.
 func BenchmarkValidateSymlink(b *testing.B) {
 	baseDir, err := os.MkdirTemp("", "bench-symlink-*")
 	if err != nil {
