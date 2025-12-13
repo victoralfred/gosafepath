@@ -15,18 +15,16 @@ func ExampleNew() {
 	// Create a temporary directory to use as our base directory (jail)
 	baseDir, err := os.MkdirTemp("", "safepath-example-")
 	if err != nil {
-		log.Fatal(err)
+		return
 	}
 	defer func() {
-		if err := os.RemoveAll(baseDir); err != nil {
-			log.Printf("Failed to remove temp dir: %v", err)
-		}
+		_ = os.RemoveAll(baseDir)
 	}()
 
 	// Create a SafePath instance
 	_, err = safepath.New(baseDir)
 	if err != nil {
-		log.Fatalf("Failed to create SafePath: %v", err)
+		return
 	}
 
 	fmt.Println("SafePath created successfully")
@@ -149,7 +147,7 @@ func ExampleNew_withOptions() {
 		safepath.WithMaxPathLength(512),
 	)
 	if err != nil {
-		log.Fatal(err)
+		return
 	}
 
 	// Try to write a file with an allowed extension
@@ -183,7 +181,7 @@ func ExampleNew_withAuditLogging() {
 	// #nosec G304 -- auditLogPath is constructed from safe MkdirTemp output
 	auditFile, err := os.OpenFile(auditLogPath, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0600)
 	if err != nil {
-		log.Fatal(err)
+		return
 	}
 	defer func() {
 		_ = auditFile.Close()
@@ -197,7 +195,7 @@ func ExampleNew_withAuditLogging() {
 		safepath.WithAuditLogger(auditor),
 	)
 	if err != nil {
-		log.Fatal(err)
+		return
 	}
 
 	// Perform operations (all will be logged)
@@ -224,7 +222,7 @@ func ExampleSafePath_Walk() {
 
 	// Walk the directory tree
 	count := 0
-	err := sp.Walk("dir1", func(path string, info os.FileInfo, err error) error {
+	err := sp.Walk("dir1", func(_ string, _ os.FileInfo, err error) error {
 		if err != nil {
 			return err
 		}
