@@ -32,7 +32,7 @@ func FuzzValidatePath(f *testing.F) {
 		"test\n.txt",
 		"test\r\n.txt",
 		"\u002e\u002e\u002f",
-		string(make([]byte, 10000)),  // Very long path
+		string(make([]byte, 10000)), // Very long path
 		"test\\..\\..\\secret",
 		"C:\\Windows\\System32",
 		"//server/share",
@@ -280,21 +280,21 @@ func FuzzSafePath_SpecialCharacters(f *testing.F) {
 
 	// Seed with various special characters
 	specialChars := []string{
-		"\x00",     // Null byte
-		"\r",       // Carriage return
-		"\n",       // Newline
-		"\t",       // Tab
-		"\\",       // Backslash
-		"/",        // Forward slash
-		"*",        // Asterisk
-		"?",        // Question mark
-		"<",        // Less than
-		">",        // Greater than
-		"|",        // Pipe
-		":",        // Colon
-		"\"",       // Quote
-		"\u0000",   // Unicode null
-		"\uffff",   // Unicode max BMP
+		"\x00",                     // Null byte
+		"\r",                       // Carriage return
+		"\n",                       // Newline
+		"\t",                       // Tab
+		"\\",                       // Backslash
+		"/",                        // Forward slash
+		"*",                        // Asterisk
+		"?",                        // Question mark
+		"<",                        // Less than
+		">",                        // Greater than
+		"|",                        // Pipe
+		":",                        // Colon
+		"\"",                       // Quote
+		"\u0000",                   // Unicode null
+		"\uffff",                   // Unicode max BMP
 		string([]byte{0xff, 0xfe}), // Invalid UTF-8
 	}
 
@@ -320,17 +320,17 @@ func FuzzSafePath_UnicodeNormalization(f *testing.F) {
 
 	// Unicode normalization forms
 	corpus := []string{
-		"\u002e\u002e\u002f",           // Unicode dots and slash
-		"\uff0e\uff0e\uff0f",           // Full-width dots and slash
-		"\u00b7\u00b7/",                // Middle dots
-		"\u0041\u0300",                 // A with combining grave accent
-		"café",                         // é as single character
-		"café",                         // é as e + combining acute
-		"\u212b",                       // Angstrom sign
-		"Å",                            // A + combining ring above
-		string([]byte{0xc0, 0x80}),    // Overlong encoding of NULL
-		string([]byte{0xc0, 0xae}),    // Overlong encoding of .
-		string([]byte{0xc0, 0xaf}),    // Overlong encoding of /
+		"\u002e\u002e\u002f",       // Unicode dots and slash
+		"\uff0e\uff0e\uff0f",       // Full-width dots and slash
+		"\u00b7\u00b7/",            // Middle dots
+		"\u0041\u0300",             // A with combining grave accent
+		"café",                     // é as single character
+		"café",                     // é as e + combining acute
+		"\u212b",                   // Angstrom sign
+		"Å",                        // A + combining ring above
+		string([]byte{0xc0, 0x80}), // Overlong encoding of NULL
+		string([]byte{0xc0, 0xae}), // Overlong encoding of .
+		string([]byte{0xc0, 0xaf}), // Overlong encoding of /
 	}
 
 	for _, c := range corpus {

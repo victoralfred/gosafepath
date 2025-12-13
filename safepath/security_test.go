@@ -142,8 +142,8 @@ func TestOWASP_UnicodeNormalization(t *testing.T) {
 		{"FullWidthSlash", "..\uff0f"},
 
 		// Unicode normalization attacks
-		{"NormalizedDot", "\u00b7\u00b7/"},  // Middle dots
-		{"ComposedChar", "\u0041\u0300/"},   // A with grave accent
+		{"NormalizedDot", "\u00b7\u00b7/"}, // Middle dots
+		{"ComposedChar", "\u0041\u0300/"},  // A with grave accent
 	}
 
 	for _, tt := range tests {
@@ -379,8 +379,8 @@ func TestOWASP_CircularSymlinks(t *testing.T) {
 		t.Error("Expected error for circular symlink, got nil")
 	}
 	if !strings.Contains(err.Error(), "depth") &&
-	   !strings.Contains(err.Error(), "too many") &&
-	   !strings.Contains(err.Error(), "circular") {
+		!strings.Contains(err.Error(), "too many") &&
+		!strings.Contains(err.Error(), "circular") {
 		t.Errorf("Expected depth/loop/circular error, got: %v", err)
 	}
 }
@@ -399,7 +399,7 @@ func TestOWASP_LongPaths(t *testing.T) {
 		expectError bool
 	}{
 		{"Normal", 100, false},
-		{"Long", 200, false},  // Under filesystem component limit (255)
+		{"Long", 200, false},    // Under filesystem component limit (255)
 		{"AtLimit", 250, false}, // Just under limit
 		{"TooLong", 5000, true},
 		{"ExtremelyLong", 10000, true},
@@ -443,13 +443,13 @@ func TestOWASP_SpecialCharacters(t *testing.T) {
 		{"NullByte", "test\x00.txt", true},
 
 		// Control characters
-		{"CarriageReturn", "test\r.txt", false},  // May be normalized
-		{"LineFeed", "test\n.txt", false},         // May be normalized
-		{"Tab", "test\t.txt", false},              // May be normalized
+		{"CarriageReturn", "test\r.txt", false}, // May be normalized
+		{"LineFeed", "test\n.txt", false},       // May be normalized
+		{"Tab", "test\t.txt", false},            // May be normalized
 
 		// Path separators
-		{"BackSlash", "test\\file.txt", false},    // Normalized to forward slash
-		{"MultiSlash", "test//file.txt", false},   // Normalized
+		{"BackSlash", "test\\file.txt", false},  // Normalized to forward slash
+		{"MultiSlash", "test//file.txt", false}, // Normalized
 
 		// Special names
 		{"EmptyPath", "", true},

@@ -9,12 +9,12 @@ import (
 )
 
 // Create creates or truncates a file for writing.
-// The file is created with permissions 0666 (before umask).
+// The file is created with permissions 0600 (before umask).
 //
 // If the file already exists, it will be truncated to zero length.
 // The path is validated before creation, and the access is audited.
 func Create(v *validator.Validator, aud audit.Auditor, path string) (*os.File, error) {
-	return OpenFile(v, aud, path, os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0666)
+	return OpenFile(v, aud, path, os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0600)
 }
 
 // WriteFile writes data to a file, creating it if necessary.
@@ -25,7 +25,7 @@ func Create(v *validator.Validator, aud audit.Auditor, path string) (*os.File, e
 //
 // Example:
 //
-//	err := WriteFile(v, aud, "config.json", []byte("{}"), 0644)
+//	err := WriteFile(v, aud, "config.json", []byte("{}"), 0600)
 func WriteFile(v *validator.Validator, aud audit.Auditor, path string, data []byte, perm os.FileMode) error {
 	return validateAndAuditWithErrorHandler(v, aud, "WriteFile", path, func(canonicalPath string) error {
 		return os.WriteFile(canonicalPath, data, perm)
