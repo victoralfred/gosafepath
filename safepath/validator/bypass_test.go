@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	sperrors "github.com/voseghale/gowritter/safepath/errors"
+	sperrors "github.com/victoralfred/gowritter/safepath/errors"
 )
 
 func TestCheckNullBytes(t *testing.T) {

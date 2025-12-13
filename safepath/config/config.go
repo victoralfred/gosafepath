@@ -3,7 +3,7 @@
 package config
 
 import (
-	"github.com/voseghale/gowritter/safepath/audit"
+	"github.com/victoralfred/gowritter/safepath/audit"
 )
 
 // Config holds all configuration options for SafePath instances.

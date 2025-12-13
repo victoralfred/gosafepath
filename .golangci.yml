@@ -40,7 +40,7 @@ linters:
         main:
           allow:
             - $gostd
-            - github.com/voseghale/gowritter
+            - github.com/victoralfred/gowritter
           deny:
             - pkg: io/ioutil
               desc: io/ioutil is deprecated, use io or os instead
@@ -139,9 +139,9 @@ formatters:
     gofmt:
       simplify: true
     goimports:
-      # CRITICAL: Replace 'github.com/voseghale/gowritter' with your project's actual module path
+      # CRITICAL: Replace 'github.com/victoralfred/gowritter' with your project's actual module path
       local-prefixes:
-        - github.com/voseghale/gowritter 
+        - github.com/victoralfred/gowritter 
   exclusions:
     generated: lax
     paths:

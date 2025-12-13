@@ -6,8 +6,8 @@ import (
 	"os"
 	"path/filepath"
 
-	sperrors "github.com/voseghale/gowritter/safepath/errors"
-	"github.com/voseghale/gowritter/safepath/internal/pathutil"
+	sperrors "github.com/victoralfred/gowritter/safepath/errors"
+	"github.com/victoralfred/gowritter/safepath/internal/pathutil"
 )
 
 // ValidateSymlink validates that a symlink and its target are within the base directory.

@@ -7,8 +7,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	sperrors "github.com/voseghale/gowritter/safepath/errors"
-	"github.com/voseghale/gowritter/safepath/internal/pathutil"
+	sperrors "github.com/victoralfred/gowritter/safepath/errors"
+	"github.com/victoralfred/gowritter/safepath/internal/pathutil"
 )
 
 // Canonicalize converts a path to its canonical absolute form and validates

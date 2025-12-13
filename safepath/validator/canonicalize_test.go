@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	sperrors "github.com/voseghale/gowritter/safepath/errors"
+	sperrors "github.com/victoralfred/gowritter/safepath/errors"
 )
 
 func TestCanonicalize(t *testing.T) {

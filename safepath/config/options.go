@@ -1,6 +1,6 @@
 package config
 
-import "github.com/voseghale/gowritter/safepath/audit"
+import "github.com/victoralfred/gowritter/safepath/audit"
 
 // Option is a functional option for configuring a Config instance.
 // Use these functions to customize configuration when creating a SafePath instance.

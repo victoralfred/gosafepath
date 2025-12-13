@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	sperrors "github.com/voseghale/gowritter/safepath/errors"
+	sperrors "github.com/victoralfred/gowritter/safepath/errors"
 )
 
 const testFileName = "file.txt"

@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/voseghale/gowritter/safepath/config"
-	sperrors "github.com/voseghale/gowritter/safepath/errors"
+	"github.com/victoralfred/gowritter/safepath/config"
+	sperrors "github.com/victoralfred/gowritter/safepath/errors"
 )
 
 func TestNew(t *testing.T) {

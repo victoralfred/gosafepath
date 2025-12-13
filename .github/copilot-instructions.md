@@ -56,7 +56,7 @@ import (
     "github.com/external/package"
 
     // Internal packages
-    "github.com/voseghale/gowritter/safepath/errors"
+    "github.com/victoralfred/gowritter/safepath/errors"
 )
 ```
 

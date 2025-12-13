@@ -7,8 +7,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/voseghale/gowritter/safepath/config"
-	sperrors "github.com/voseghale/gowritter/safepath/errors"
+	"github.com/victoralfred/gowritter/safepath/config"
+	sperrors "github.com/victoralfred/gowritter/safepath/errors"
 )
 
 // Validator is the main validation orchestrator that coordinates all security checks.

@@ -65,7 +65,7 @@ Use this template for new releases:
 ### Security
 - Security fixes and improvements
 
-[X.Y.Z]: https://github.com/voseghale/gowritter/compare/vX.Y.Z-1...vX.Y.Z
+[X.Y.Z]: https://github.com/victoralfred/gowritter/compare/vX.Y.Z-1...vX.Y.Z
 ```
 
 ---
@@ -81,5 +81,5 @@ Use this template for new releases:
 - **Medium**: Action recommended, moderate risk
 - **Low**: Informational, minimal risk
 
-[Unreleased]: https://github.com/voseghale/gowritter/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/voseghale/gowritter/releases/tag/v0.1.0
+[Unreleased]: https://github.com/victoralfred/gowritter/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/victoralfred/gowritter/releases/tag/v0.1.0

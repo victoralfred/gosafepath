@@ -6,8 +6,8 @@ import (
 	"strings"
 	"unicode"
 
-	sperrors "github.com/voseghale/gowritter/safepath/errors"
-	"github.com/voseghale/gowritter/safepath/internal/pathutil"
+	sperrors "github.com/victoralfred/gowritter/safepath/errors"
+	"github.com/victoralfred/gowritter/safepath/internal/pathutil"
 )
 
 // DetectBypassAttempts checks for common path traversal bypass techniques.

@@ -34,7 +34,7 @@ Thank you for your interest in contributing to GoSafePath! This document provide
 
 ```bash
 # Clone the repository
-git clone https://github.com/voseghale/gowritter.git
+git clone https://github.com/victoralfred/gowritter.git
 cd gowritter/source
 
 # Install dependencies
@@ -266,7 +266,7 @@ import (
     "github.com/external/package"
 
     // Internal packages
-    "github.com/voseghale/gowritter/safepath/errors"
+    "github.com/victoralfred/gowritter/safepath/errors"
 )
 
 // Exported constant documentation
