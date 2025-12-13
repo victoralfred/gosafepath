@@ -1,6 +1,7 @@
 package validator
 
 import (
+	"fmt"
 	"net/url"
 	"strings"
 	"unicode"
@@ -218,7 +219,7 @@ func CheckSuspiciousPatterns(path string) error {
 			return errors.NewValidationErrorWithDetails(
 				path,
 				"control character detected",
-				"path contains control character at position "+string(rune(i)),
+				fmt.Sprintf("path contains control character at position %d", i),
 				errors.ErrBypassAttempt,
 			)
 		}

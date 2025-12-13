@@ -485,6 +485,16 @@ func TestValidatorValidateAndJoin(t *testing.T) {
 			elem:    []string{"subdir", "..", "..", "..", "etc", "passwd"},
 			wantErr: true,
 		},
+		{
+			name:    "join with no elements (baseDir itself)",
+			elem:    []string{},
+			wantErr: false,
+		},
+		{
+			name:    "join with single dot",
+			elem:    []string{"."},
+			wantErr: false,
+		},
 	}
 
 	for _, tt := range tests {

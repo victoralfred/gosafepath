@@ -181,8 +181,26 @@ func (v *Validator) ValidateAndJoin(elem ...string) (string, error) {
 		return "", err
 	}
 
-	// Validate the joined path
-	return v.ValidatePath(strings.TrimPrefix(joined, v.baseDir+string(filepath.Separator)))
+	// Convert absolute path back to relative path for validation
+	// Use filepath.Rel to handle edge cases properly:
+	// - When joined == baseDir, returns "."
+	// - Handles trailing separators correctly
+	// - Works across platforms
+	rel, err := filepath.Rel(v.baseDir, joined)
+	if err != nil {
+		// This should never happen since SafeJoin ensures joined is within baseDir
+		// But handle it gracefully by falling back to the absolute path
+		return v.ValidatePath(joined)
+	}
+
+	// If the relative path is ".", it means joined equals baseDir
+	// In this case, we should validate "." as the path
+	if rel == "." {
+		return v.ValidatePath(".")
+	}
+
+	// Validate the relative path
+	return v.ValidatePath(rel)
 }
 
 // BaseDir returns the canonical base directory of this validator.
