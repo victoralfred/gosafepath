@@ -60,12 +60,15 @@ func TestNew(t *testing.T) {
 			if !tt.wantErr {
 				if v == nil {
 					t.Error("New() returned nil validator")
+					return
 				}
 				if v.baseDir == "" {
 					t.Error("validator baseDir is empty")
+					return
 				}
 				if v.config == nil {
 					t.Error("validator config is nil")
+					return
 				}
 			}
 		})
