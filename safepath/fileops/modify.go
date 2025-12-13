@@ -25,9 +25,7 @@ func Remove(v *validator.Validator, aud audit.Auditor, path string) error {
 //
 // The path is validated before removal, and the access is audited.
 func RemoveAll(v *validator.Validator, aud audit.Auditor, path string) error {
-	return validateAndAuditWithErrorHandler(v, aud, "RemoveAll", path, func(canonicalPath string) error {
-		return os.RemoveAll(canonicalPath)
-	})
+	return validateAndAuditWithErrorHandler(v, aud, "RemoveAll", path, os.RemoveAll)
 }
 
 // Rename renames (moves) oldPath to newPath.

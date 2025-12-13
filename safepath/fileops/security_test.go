@@ -14,7 +14,9 @@ import (
 	"github.com/victoralfred/gowritter/safepath/validator"
 )
 
-// setupSecurityTest creates a test environment with a base directory and a target outside it
+const windows_os = "windows"
+
+// setupSecurityTest creates a test environment with a base directory and a target outside it.
 func setupSecurityTest(t *testing.T) (*validator.Validator, audit.Auditor, string, string, func()) {
 	t.Helper()
 
@@ -62,7 +64,7 @@ func setupSecurityTest(t *testing.T) (*validator.Validator, audit.Auditor, strin
 	return v, aud, tempDir, externalDir, cleanup
 }
 
-// TestPathTraversal_Classic tests classic path traversal attacks
+// TestPathTraversal_Classic tests classic path traversal attacks.
 func TestPathTraversal_Classic(t *testing.T) {
 	v, aud, tempDir, externalDir, cleanup := setupSecurityTest(t)
 	defer cleanup()
@@ -89,7 +91,7 @@ func TestPathTraversal_Classic(t *testing.T) {
 		}
 
 		// Add Windows-style attacks only on Windows
-		if runtime.GOOS == "windows" {
+		if runtime.GOOS == windows_os {
 			attacks = append(attacks,
 				"..\\"+strings.ReplaceAll(relPath, "/", "\\")+"\\sensitive.txt",
 				"..\\..\\..\\etc\\passwd",
@@ -120,7 +122,7 @@ func TestPathTraversal_Classic(t *testing.T) {
 	}
 }
 
-// TestPathTraversal_Unicode tests Unicode-based path traversal attempts
+// TestPathTraversal_Unicode tests Unicode-based path traversal attempts.
 func TestPathTraversal_Unicode(t *testing.T) {
 	v, aud, _, _, cleanup := setupSecurityTest(t)
 	defer cleanup()
@@ -151,7 +153,7 @@ func TestPathTraversal_Unicode(t *testing.T) {
 	}
 }
 
-// TestPathTraversal_NullBytes tests null byte injection attacks
+// TestPathTraversal_NullBytes tests null byte injection attacks.
 func TestPathTraversal_NullBytes(t *testing.T) {
 	v, aud, tempDir, _, cleanup := setupSecurityTest(t)
 	defer cleanup()
@@ -182,9 +184,9 @@ func TestPathTraversal_NullBytes(t *testing.T) {
 	}
 }
 
-// TestPathTraversal_Symlink tests symlink-based path traversal
+// TestPathTraversal_Symlink tests symlink-based path traversal.
 func TestPathTraversal_Symlink(t *testing.T) {
-	if runtime.GOOS == "windows" {
+	if runtime.GOOS == windows_os {
 		t.Skip("Symlink tests may not work on Windows without special permissions")
 	}
 
@@ -213,7 +215,7 @@ func TestPathTraversal_Symlink(t *testing.T) {
 	}
 }
 
-// TestPathTraversal_AbsolutePaths tests absolute path attacks
+// TestPathTraversal_AbsolutePaths tests absolute path attacks.
 func TestPathTraversal_AbsolutePaths(t *testing.T) {
 	v, aud, _, externalDir, cleanup := setupSecurityTest(t)
 	defer cleanup()
@@ -238,7 +240,7 @@ func TestPathTraversal_AbsolutePaths(t *testing.T) {
 	}
 }
 
-// TestPathTraversal_GlobPatterns tests glob pattern attacks
+// TestPathTraversal_GlobPatterns tests glob pattern attacks.
 func TestPathTraversal_GlobPatterns(t *testing.T) {
 	v, aud, tempDir, _, cleanup := setupSecurityTest(t)
 	defer cleanup()
@@ -543,7 +545,7 @@ func TestEdgeCases_ConcurrentOperations(t *testing.T) {
 
 // TestEdgeCases_RaceCondition tests race conditions with symlinks
 func TestEdgeCases_RaceCondition(t *testing.T) {
-	if runtime.GOOS == "windows" {
+	if runtime.GOOS == windows_os {
 		t.Skip("Symlink tests may not work on Windows")
 	}
 
@@ -656,7 +658,7 @@ func TestEdgeCases_PathSeparatorMixing(t *testing.T) {
 	}
 
 	// Mix path separators (especially on Windows)
-	if runtime.GOOS == "windows" {
+	if runtime.GOOS == windows_os {
 		attacks := []string{
 			"test\\..\\..\\etc\\passwd",
 			"test/..\\..\\etc\\passwd",
