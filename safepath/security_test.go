@@ -682,7 +682,7 @@ func TestOWASP_AllOperationsSecurity(t *testing.T) {
 	})
 
 	t.Run("Mkdir", func(t *testing.T) {
-		err := sp.Mkdir(traversalPath, 0755)
+		err := sp.Mkdir(traversalPath, 0750)
 		if err == nil {
 			t.Error("Mkdir allowed path traversal")
 		}

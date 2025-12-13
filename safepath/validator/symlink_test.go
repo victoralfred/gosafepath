@@ -34,26 +34,26 @@ func setupSymlinkTest(t *testing.T) (string, func()) {
 	//     secret.txt
 
 	safeDir := filepath.Join(baseDir, "safe")
-	if err := os.MkdirAll(safeDir, 0755); err != nil {
+	if err := os.MkdirAll(safeDir, 0750); err != nil {
 		cleanup()
 		t.Fatalf("Failed to create safe dir: %v", err)
 	}
 
 	outsideDir := filepath.Join(baseDir, "outside")
-	if err := os.MkdirAll(outsideDir, 0755); err != nil {
+	if err := os.MkdirAll(outsideDir, 0750); err != nil {
 		cleanup()
 		t.Fatalf("Failed to create outside dir: %v", err)
 	}
 
 	// Create files
 	safeFile := filepath.Join(safeDir, testFileName)
-	if err := os.WriteFile(safeFile, []byte("safe content"), 0644); err != nil { //nolint:gosec // G306: 0644 is appropriate for test files
+	if err := os.WriteFile(safeFile, []byte("safe content"), 0600); err != nil { //nolint:gosec // G306: 0600 is secure permission for test files
 		cleanup()
 		t.Fatalf("Failed to create safe file: %v", err)
 	}
 
 	secretFile := filepath.Join(outsideDir, "secret.txt")
-	if err := os.WriteFile(secretFile, []byte("secret content"), 0644); err != nil { //nolint:gosec // G306: 0644 is appropriate for test files
+	if err := os.WriteFile(secretFile, []byte("secret content"), 0600); err != nil { //nolint:gosec // G306: 0600 is secure permission for test files
 		cleanup()
 		t.Fatalf("Failed to create secret file: %v", err)
 	}
@@ -455,7 +455,7 @@ func TestContainsSymlink(t *testing.T) {
 	// Create symlink directory
 	symlinkDir := filepath.Join(jailDir, "symlink-dir")
 	targetDir := filepath.Join(jailDir, "target-dir")
-	if err := os.MkdirAll(targetDir, 0755); err != nil {
+	if err := os.MkdirAll(targetDir, 0750); err != nil {
 		t.Fatalf("Failed to create target dir: %v", err)
 	}
 	if err := os.Symlink(targetDir, symlinkDir); err != nil {
@@ -463,7 +463,7 @@ func TestContainsSymlink(t *testing.T) {
 	}
 
 	// Create file in symlink directory
-	if err := os.WriteFile(filepath.Join(symlinkDir, "file-in-symlink.txt"), []byte("test"), 0644); err != nil { //nolint:gosec // G306: 0644 is appropriate for test files
+	if err := os.WriteFile(filepath.Join(symlinkDir, "file-in-symlink.txt"), []byte("test"), 0600); err != nil { //nolint:gosec // G306: 0600 is secure permission for test files
 		t.Fatalf("Failed to create file: %v", err)
 	}
 
@@ -721,7 +721,7 @@ func BenchmarkValidateSymlink(b *testing.B) {
 
 	// Create test file and symlink
 	testFile := filepath.Join(baseDir, "test.txt")
-	if err := os.WriteFile(testFile, []byte("test"), 0644); err != nil { //nolint:gosec // G306: 0644 is appropriate for test files
+	if err := os.WriteFile(testFile, []byte("test"), 0600); err != nil { //nolint:gosec // G306: 0600 is secure permission for test files
 		b.Fatalf("Failed to create test file: %v", err)
 	}
 
@@ -745,7 +745,7 @@ func BenchmarkResolveSymlinkChain(b *testing.B) {
 
 	// Create chain of 5 symlinks
 	target := filepath.Join(baseDir, "target.txt")
-	if err := os.WriteFile(target, []byte("test"), 0644); err != nil { //nolint:gosec // G306: 0644 is appropriate for test files
+	if err := os.WriteFile(target, []byte("test"), 0600); err != nil { //nolint:gosec // G306: 0600 is secure permission for test files
 		b.Fatalf("Failed to create target file: %v", err)
 	}
 

@@ -48,7 +48,7 @@ func TestReadFile(t *testing.T) {
 	testFile := "test.txt"
 
 	// Create test file
-	err := os.WriteFile(filepath.Join(tempDir, testFile), testContent, 0644)
+	err := os.WriteFile(filepath.Join(tempDir, testFile), testContent, 0600)
 	if err != nil {
 		t.Fatalf("Failed to create test file: %v", err)
 	}
@@ -85,7 +85,7 @@ func TestWriteFile(t *testing.T) {
 	testFile := "write_test.txt"
 
 	// Write file
-	err := WriteFile(v, aud, testFile, testContent, 0644)
+	err := WriteFile(v, aud, testFile, testContent, 0600)
 	if err != nil {
 		t.Fatalf("WriteFile failed: %v", err)
 	}
@@ -111,13 +111,13 @@ func TestAppendFile(t *testing.T) {
 	appendContent := []byte(" appended")
 
 	// Create initial file
-	err := os.WriteFile(filepath.Join(tempDir, testFile), initialContent, 0644)
+	err := os.WriteFile(filepath.Join(tempDir, testFile), initialContent, 0600)
 	if err != nil {
 		t.Fatalf("Failed to create initial file: %v", err)
 	}
 
 	// Append to file
-	err = AppendFile(v, aud, testFile, appendContent, 0644)
+	err = AppendFile(v, aud, testFile, appendContent, 0600)
 	if err != nil {
 		t.Fatalf("AppendFile failed: %v", err)
 	}
@@ -143,7 +143,7 @@ func TestOpen(t *testing.T) {
 	testFile := "open_test.txt"
 
 	// Create test file
-	err := os.WriteFile(filepath.Join(tempDir, testFile), testContent, 0644)
+	err := os.WriteFile(filepath.Join(tempDir, testFile), testContent, 0600)
 	if err != nil {
 		t.Fatalf("Failed to create test file: %v", err)
 	}
@@ -208,7 +208,7 @@ func TestStat(t *testing.T) {
 	testFile := "stat_test.txt"
 
 	// Create test file
-	err := os.WriteFile(filepath.Join(tempDir, testFile), []byte("test"), 0644)
+	err := os.WriteFile(filepath.Join(tempDir, testFile), []byte("test"), 0600)
 	if err != nil {
 		t.Fatalf("Failed to create test file: %v", err)
 	}
@@ -245,7 +245,7 @@ func TestExists(t *testing.T) {
 	}
 
 	// Create file
-	err = os.WriteFile(filepath.Join(tempDir, testFile), []byte("test"), 0644)
+	err = os.WriteFile(filepath.Join(tempDir, testFile), []byte("test"), 0600)
 	if err != nil {
 		t.Fatalf("Failed to create test file: %v", err)
 	}
@@ -269,13 +269,13 @@ func TestIsDir(t *testing.T) {
 	testFile := "testfile.txt"
 
 	// Create directory
-	err := os.Mkdir(filepath.Join(tempDir, testDir), 0755)
+	err := os.Mkdir(filepath.Join(tempDir, testDir), 0750)
 	if err != nil {
 		t.Fatalf("Failed to create test dir: %v", err)
 	}
 
 	// Create file
-	err = os.WriteFile(filepath.Join(tempDir, testFile), []byte("test"), 0644)
+	err = os.WriteFile(filepath.Join(tempDir, testFile), []byte("test"), 0600)
 	if err != nil {
 		t.Fatalf("Failed to create test file: %v", err)
 	}
@@ -307,7 +307,7 @@ func TestMkdir(t *testing.T) {
 	testDir := "newdir"
 
 	// Create directory
-	err := Mkdir(v, aud, testDir, 0755)
+	err := Mkdir(v, aud, testDir, 0750)
 	if err != nil {
 		t.Fatalf("Mkdir failed: %v", err)
 	}
@@ -331,7 +331,7 @@ func TestMkdirAll(t *testing.T) {
 	testPath := "a/b/c/d"
 
 	// Create nested directories
-	err := MkdirAll(v, aud, testPath, 0755)
+	err := MkdirAll(v, aud, testPath, 0750)
 	if err != nil {
 		t.Fatalf("MkdirAll failed: %v", err)
 	}
@@ -357,7 +357,7 @@ func TestReadDir(t *testing.T) {
 
 	// Create test directory
 	dirPath := filepath.Join(tempDir, testDir)
-	err := os.Mkdir(dirPath, 0755)
+	err := os.Mkdir(dirPath, 0750)
 	if err != nil {
 		t.Fatalf("Failed to create test dir: %v", err)
 	}
@@ -365,7 +365,7 @@ func TestReadDir(t *testing.T) {
 	// Create test files
 	files := []string{"file1.txt", "file2.txt", "file3.txt"}
 	for _, file := range files {
-		err := os.WriteFile(filepath.Join(dirPath, file), []byte("test"), 0644)
+		err := os.WriteFile(filepath.Join(dirPath, file), []byte("test"), 0600)
 		if err != nil {
 			t.Fatalf("Failed to create test file: %v", err)
 		}
@@ -391,7 +391,7 @@ func TestRemove(t *testing.T) {
 
 	// Create test file
 	filePath := filepath.Join(tempDir, testFile)
-	err := os.WriteFile(filePath, []byte("test"), 0644)
+	err := os.WriteFile(filePath, []byte("test"), 0600)
 	if err != nil {
 		t.Fatalf("Failed to create test file: %v", err)
 	}
@@ -418,13 +418,13 @@ func TestRemoveAll(t *testing.T) {
 
 	// Create nested structure
 	dirPath := filepath.Join(tempDir, testDir)
-	err := os.MkdirAll(filepath.Join(dirPath, "a/b/c"), 0755)
+	err := os.MkdirAll(filepath.Join(dirPath, "a/b/c"), 0750)
 	if err != nil {
 		t.Fatalf("Failed to create nested dirs: %v", err)
 	}
 
 	// Create files in nested structure
-	err = os.WriteFile(filepath.Join(dirPath, "file.txt"), []byte("test"), 0644)
+	err = os.WriteFile(filepath.Join(dirPath, "file.txt"), []byte("test"), 0600)
 	if err != nil {
 		t.Fatalf("Failed to create test file: %v", err)
 	}
@@ -452,7 +452,7 @@ func TestRename(t *testing.T) {
 	testContent := []byte("rename test")
 
 	// Create file with old name
-	err := os.WriteFile(filepath.Join(tempDir, oldName), testContent, 0644)
+	err := os.WriteFile(filepath.Join(tempDir, oldName), testContent, 0600)
 	if err != nil {
 		t.Fatalf("Failed to create test file: %v", err)
 	}
@@ -489,7 +489,7 @@ func TestChmod(t *testing.T) {
 
 	// Create test file
 	filePath := filepath.Join(tempDir, testFile)
-	err := os.WriteFile(filePath, []byte("test"), 0644)
+	err := os.WriteFile(filePath, []byte("test"), 0600)
 	if err != nil {
 		t.Fatalf("Failed to create test file: %v", err)
 	}
@@ -520,7 +520,7 @@ func TestGlob(t *testing.T) {
 	// Create test files
 	files := []string{"test1.txt", "test2.txt", "data.json", "test3.txt"}
 	for _, file := range files {
-		err := os.WriteFile(filepath.Join(tempDir, file), []byte("test"), 0644)
+		err := os.WriteFile(filepath.Join(tempDir, file), []byte("test"), 0600)
 		if err != nil {
 			t.Fatalf("Failed to create test file: %v", err)
 		}
@@ -544,21 +544,21 @@ func TestWalkDir(t *testing.T) {
 	defer cleanup()
 
 	// Create nested structure
-	err := os.MkdirAll(filepath.Join(tempDir, "a/b"), 0755)
+	err := os.MkdirAll(filepath.Join(tempDir, "a/b"), 0750)
 	if err != nil {
 		t.Fatalf("Failed to create nested dirs: %v", err)
 	}
 
 	// Create files
-	err = os.WriteFile(filepath.Join(tempDir, "root.txt"), []byte("test"), 0644)
+	err = os.WriteFile(filepath.Join(tempDir, "root.txt"), []byte("test"), 0600)
 	if err != nil {
 		t.Fatalf("Failed to create file: %v", err)
 	}
-	err = os.WriteFile(filepath.Join(tempDir, "a/a.txt"), []byte("test"), 0644)
+	err = os.WriteFile(filepath.Join(tempDir, "a/a.txt"), []byte("test"), 0600)
 	if err != nil {
 		t.Fatalf("Failed to create file: %v", err)
 	}
-	err = os.WriteFile(filepath.Join(tempDir, "a/b/b.txt"), []byte("test"), 0644)
+	err = os.WriteFile(filepath.Join(tempDir, "a/b/b.txt"), []byte("test"), 0600)
 	if err != nil {
 		t.Fatalf("Failed to create file: %v", err)
 	}

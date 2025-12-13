@@ -301,7 +301,7 @@ func TestIsDir(t *testing.T) {
 
 	// Create a file
 	tmpFile := filepath.Join(tmpDir, "testfile.txt")
-	if err := os.WriteFile(tmpFile, []byte("test"), 0644); err != nil { //nolint:gosec // G306: 0644 is appropriate for test files
+	if err := os.WriteFile(tmpFile, []byte("test"), 0600); err != nil { //nolint:gosec // G306: 0600 is secure permission for test files
 		t.Fatalf("Failed to create test file: %v", err)
 	}
 
@@ -335,7 +335,7 @@ func TestExists(t *testing.T) {
 
 	// Create a file
 	tmpFile := filepath.Join(tmpDir, "exists.txt")
-	if err := os.WriteFile(tmpFile, []byte("test"), 0644); err != nil { //nolint:gosec // G306: 0644 is appropriate for test files
+	if err := os.WriteFile(tmpFile, []byte("test"), 0600); err != nil { //nolint:gosec // G306: 0600 is secure permission for test files
 		t.Fatalf("Failed to create test file: %v", err)
 	}
 
@@ -392,7 +392,7 @@ func TestValidateBasedir(t *testing.T) {
 
 	// Create a file (not a directory)
 	tmpFile := filepath.Join(tmpDir, "notadir.txt")
-	if err := os.WriteFile(tmpFile, []byte("test"), 0644); err != nil { //nolint:gosec // G306: 0644 is appropriate for test files
+	if err := os.WriteFile(tmpFile, []byte("test"), 0600); err != nil { //nolint:gosec // G306: 0600 is secure permission for test files
 		t.Fatalf("Failed to create test file: %v", err)
 	}
 

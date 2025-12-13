@@ -519,7 +519,7 @@ func TestValidatorWithSymlinkResolution(t *testing.T) {
 	// Create symlink
 	targetPath := filepath.Join(baseDir, "target.txt")
 	linkPath := filepath.Join(baseDir, "link.txt")
-	if err := os.WriteFile(targetPath, []byte("test"), 0644); err != nil { //nolint:gosec // G306: 0644 is appropriate for test files
+	if err := os.WriteFile(targetPath, []byte("test"), 0600); err != nil { //nolint:gosec // G306: 0600 is secure permission for test files
 		t.Fatalf("Failed to create target file: %v", err)
 	}
 	if err := os.Symlink(targetPath, linkPath); err != nil {
@@ -562,13 +562,13 @@ func setupValidatorTest(t *testing.T) (string, func()) {
 
 	// Create test files and directories
 	subdir := filepath.Join(baseDir, "subdir")
-	if err := os.MkdirAll(subdir, 0755); err != nil {
+	if err := os.MkdirAll(subdir, 0750); err != nil {
 		t.Fatalf("Failed to create subdir: %v", err)
 	}
-	if err := os.WriteFile(filepath.Join(baseDir, "file.txt"), []byte("test"), 0644); err != nil { //nolint:gosec // G306: 0644 is appropriate for test files
+	if err := os.WriteFile(filepath.Join(baseDir, "file.txt"), []byte("test"), 0600); err != nil { //nolint:gosec // G306: 0600 is secure permission for test files
 		t.Fatalf("Failed to create file: %v", err)
 	}
-	if err := os.WriteFile(filepath.Join(subdir, "file.txt"), []byte("test"), 0644); err != nil { //nolint:gosec // G306: 0644 is appropriate for test files
+	if err := os.WriteFile(filepath.Join(subdir, "file.txt"), []byte("test"), 0600); err != nil { //nolint:gosec // G306: 0600 is secure permission for test files
 		t.Fatalf("Failed to create file: %v", err)
 	}
 

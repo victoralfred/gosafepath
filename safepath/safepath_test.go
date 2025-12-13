@@ -135,7 +135,7 @@ func TestReadFile(t *testing.T) {
 	testFile := "test.txt"
 
 	// Create test file
-	err := os.WriteFile(filepath.Join(tempDir, testFile), testContent, 0644)
+	err := os.WriteFile(filepath.Join(tempDir, testFile), testContent, 0600)
 	if err != nil {
 		t.Fatalf("Failed to create test file: %v", err)
 	}
@@ -185,7 +185,7 @@ func TestWriteFile(t *testing.T) {
 	testFile := "write.txt"
 
 	// Write file through SafePath
-	err := sp.WriteFile(testFile, testContent, 0644)
+	err := sp.WriteFile(testFile, testContent, 0600)
 	if err != nil {
 		t.Fatalf("WriteFile() failed: %v", err)
 	}
@@ -210,7 +210,7 @@ func TestOpen(t *testing.T) {
 	testFile := "open.txt"
 
 	// Create test file
-	err := os.WriteFile(filepath.Join(tempDir, testFile), testContent, 0644)
+	err := os.WriteFile(filepath.Join(tempDir, testFile), testContent, 0600)
 	if err != nil {
 		t.Fatalf("Failed to create test file: %v", err)
 	}
@@ -275,7 +275,7 @@ func TestStat(t *testing.T) {
 	testContent := []byte("test")
 
 	// Create test file
-	err := os.WriteFile(filepath.Join(tempDir, testFile), testContent, 0644)
+	err := os.WriteFile(filepath.Join(tempDir, testFile), testContent, 0600)
 	if err != nil {
 		t.Fatalf("Failed to create test file: %v", err)
 	}
@@ -312,7 +312,7 @@ func TestExists(t *testing.T) {
 	}
 
 	// Create file
-	err = os.WriteFile(filepath.Join(tempDir, testFile), []byte("test"), 0644)
+	err = os.WriteFile(filepath.Join(tempDir, testFile), []byte("test"), 0600)
 	if err != nil {
 		t.Fatalf("Failed to create test file: %v", err)
 	}
@@ -335,7 +335,7 @@ func TestMkdir(t *testing.T) {
 	testDir := "newdir"
 
 	// Create through SafePath
-	err := sp.Mkdir(testDir, 0755)
+	err := sp.Mkdir(testDir, 0750)
 	if err != nil {
 		t.Fatalf("Mkdir() failed: %v", err)
 	}
@@ -360,7 +360,7 @@ func TestRemove(t *testing.T) {
 
 	// Create test file
 	filePath := filepath.Join(tempDir, testFile)
-	err := os.WriteFile(filePath, []byte("test"), 0644)
+	err := os.WriteFile(filePath, []byte("test"), 0600)
 	if err != nil {
 		t.Fatalf("Failed to create test file: %v", err)
 	}
@@ -388,7 +388,7 @@ func TestRename(t *testing.T) {
 	testContent := []byte("rename test")
 
 	// Create file
-	err := os.WriteFile(filepath.Join(tempDir, oldName), testContent, 0644)
+	err := os.WriteFile(filepath.Join(tempDir, oldName), testContent, 0600)
 	if err != nil {
 		t.Fatalf("Failed to create test file: %v", err)
 	}
@@ -423,7 +423,7 @@ func TestRename_PathTraversal(t *testing.T) {
 
 	// Create a test file
 	testFile := "test.txt"
-	err := os.WriteFile(filepath.Join(tempDir, testFile), []byte("test"), 0644)
+	err := os.WriteFile(filepath.Join(tempDir, testFile), []byte("test"), 0600)
 	if err != nil {
 		t.Fatalf("Failed to create test file: %v", err)
 	}
@@ -447,7 +447,7 @@ func TestWalkDir(t *testing.T) {
 	defer cleanup()
 
 	// Create nested structure
-	err := os.MkdirAll(filepath.Join(tempDir, "a/b"), 0755)
+	err := os.MkdirAll(filepath.Join(tempDir, "a/b"), 0750)
 	if err != nil {
 		t.Fatalf("Failed to create dirs: %v", err)
 	}
@@ -455,7 +455,7 @@ func TestWalkDir(t *testing.T) {
 	// Create files
 	files := []string{"root.txt", "a/a.txt", "a/b/b.txt"}
 	for _, file := range files {
-		err := os.WriteFile(filepath.Join(tempDir, file), []byte("test"), 0644)
+		err := os.WriteFile(filepath.Join(tempDir, file), []byte("test"), 0600)
 		if err != nil {
 			t.Fatalf("Failed to create file: %v", err)
 		}
@@ -570,7 +570,7 @@ func TestWithAuditLogger(t *testing.T) {
 	defer sp.Close()
 
 	// Verify operations work with custom auditor
-	err = sp.WriteFile("test.txt", []byte("test"), 0644)
+	err = sp.WriteFile("test.txt", []byte("test"), 0600)
 	if err != nil {
 		t.Errorf("WriteFile() with custom auditor failed: %v", err)
 	}

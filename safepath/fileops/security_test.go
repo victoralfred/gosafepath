@@ -35,7 +35,7 @@ func setupSecurityTest(t *testing.T) (*validator.Validator, audit.Auditor, strin
 
 	// Create a sensitive file outside the base directory
 	sensitiveFile := filepath.Join(externalDir, "sensitive.txt")
-	err = os.WriteFile(sensitiveFile, []byte("sensitive data"), 0644)
+	err = os.WriteFile(sensitiveFile, []byte("sensitive data"), 0600)
 	if err != nil {
 		os.RemoveAll(tempDir)
 		os.RemoveAll(externalDir)
@@ -71,7 +71,7 @@ func TestPathTraversal_Classic(t *testing.T) {
 
 	// Create a test file in base directory
 	testFile := filepath.Join(tempDir, "test.txt")
-	err := os.WriteFile(testFile, []byte("safe content"), 0644)
+	err := os.WriteFile(testFile, []byte("safe content"), 0600)
 	if err != nil {
 		t.Fatalf("Failed to create test file: %v", err)
 	}
@@ -107,7 +107,7 @@ func TestPathTraversal_Classic(t *testing.T) {
 				}
 
 				// Try to write to the file
-				err = WriteFile(v, aud, attack, []byte("malicious"), 0644)
+				err = WriteFile(v, aud, attack, []byte("malicious"), 0600)
 				if err == nil {
 					t.Errorf("Path traversal attack succeeded: %s", attack)
 				}
@@ -160,7 +160,7 @@ func TestPathTraversal_NullBytes(t *testing.T) {
 
 	// Create a test file
 	testFile := filepath.Join(tempDir, "test.txt")
-	err := os.WriteFile(testFile, []byte("safe"), 0644)
+	err := os.WriteFile(testFile, []byte("safe"), 0600)
 	if err != nil {
 		t.Fatalf("Failed to create test file: %v", err)
 	}
@@ -209,7 +209,7 @@ func TestPathTraversal_Symlink(t *testing.T) {
 	}
 
 	// Try to write through symlink
-	err = WriteFile(v, aud, "link", []byte("malicious"), 0644)
+	err = WriteFile(v, aud, "link", []byte("malicious"), 0600)
 	if err == nil {
 		t.Error("Symlink path traversal attack succeeded")
 	}
@@ -247,7 +247,7 @@ func TestPathTraversal_GlobPatterns(t *testing.T) {
 
 	// Create some test files
 	for i := 0; i < 5; i++ {
-		err := os.WriteFile(filepath.Join(tempDir, "file"+string(rune('0'+i))+".txt"), []byte("test"), 0644)
+		err := os.WriteFile(filepath.Join(tempDir, "file"+string(rune('0'+i))+".txt"), []byte("test"), 0600)
 		if err != nil {
 			t.Fatalf("Failed to create test file: %v", err)
 		}
@@ -287,13 +287,13 @@ func TestPathTraversal_Walk(t *testing.T) {
 	defer cleanup()
 
 	// Create nested structure
-	err := os.MkdirAll(filepath.Join(tempDir, "a/b/c"), 0755)
+	err := os.MkdirAll(filepath.Join(tempDir, "a/b/c"), 0750)
 	if err != nil {
 		t.Fatalf("Failed to create nested dirs: %v", err)
 	}
 
 	// Create files
-	err = os.WriteFile(filepath.Join(tempDir, "a/b/c/file.txt"), []byte("test"), 0644)
+	err = os.WriteFile(filepath.Join(tempDir, "a/b/c/file.txt"), []byte("test"), 0600)
 	if err != nil {
 		t.Fatalf("Failed to create file: %v", err)
 	}
@@ -330,7 +330,7 @@ func TestPathTraversal_WalkDir(t *testing.T) {
 	defer cleanup()
 
 	// Create nested structure
-	err := os.MkdirAll(filepath.Join(tempDir, "x/y/z"), 0755)
+	err := os.MkdirAll(filepath.Join(tempDir, "x/y/z"), 0750)
 	if err != nil {
 		t.Fatalf("Failed to create nested dirs: %v", err)
 	}
@@ -372,7 +372,7 @@ func TestEdgeCases_EmptyString(t *testing.T) {
 		t.Error("Empty string path was accepted")
 	}
 
-	err = WriteFile(v, aud, "", []byte("test"), 0644)
+	err = WriteFile(v, aud, "", []byte("test"), 0600)
 	if err == nil {
 		t.Error("Empty string path was accepted")
 	}
@@ -432,7 +432,7 @@ func TestEdgeCases_SpecialCharacters(t *testing.T) {
 		t.Run("special_"+strings.ReplaceAll(name, " ", "_"), func(t *testing.T) {
 			// Try to create and read file with special characters
 			testPath := filepath.Join(tempDir, name)
-			err := os.WriteFile(testPath, []byte("test"), 0644)
+			err := os.WriteFile(testPath, []byte("test"), 0600)
 			if err != nil {
 				// Some characters may be invalid on the filesystem, skip
 				t.Skipf("Cannot create file with special characters: %v", err)
@@ -473,7 +473,7 @@ func TestEdgeCases_UnicodeFilenames(t *testing.T) {
 		t.Run("unicode_"+name, func(t *testing.T) {
 			// Create file with Unicode name
 			testPath := filepath.Join(tempDir, name)
-			err := os.WriteFile(testPath, []byte("test"), 0644)
+			err := os.WriteFile(testPath, []byte("test"), 0600)
 			if err != nil {
 				t.Fatalf("Failed to create Unicode file: %v", err)
 			}
@@ -499,7 +499,7 @@ func TestEdgeCases_ConcurrentOperations(t *testing.T) {
 	// Create multiple files
 	numFiles := 10
 	for i := 0; i < numFiles; i++ {
-		err := os.WriteFile(filepath.Join(tempDir, "file"+string(rune('0'+i))+".txt"), []byte("test"), 0644)
+		err := os.WriteFile(filepath.Join(tempDir, "file"+string(rune('0'+i))+".txt"), []byte("test"), 0600)
 		if err != nil {
 			t.Fatalf("Failed to create test file: %v", err)
 		}
@@ -525,7 +525,7 @@ func TestEdgeCases_ConcurrentOperations(t *testing.T) {
 		wg.Add(1)
 		go func(idx int) {
 			defer wg.Done()
-			err := WriteFile(v, aud, "write"+string(rune('0'+idx))+".txt", []byte("concurrent"), 0644)
+			err := WriteFile(v, aud, "write"+string(rune('0'+idx))+".txt", []byte("concurrent"), 0600)
 			if err != nil {
 				errors <- err
 			}
@@ -554,7 +554,7 @@ func TestEdgeCases_RaceCondition(t *testing.T) {
 
 	// Create a file in base
 	safeFile := filepath.Join(tempDir, "safe.txt")
-	err := os.WriteFile(safeFile, []byte("safe"), 0644)
+	err := os.WriteFile(safeFile, []byte("safe"), 0600)
 	if err != nil {
 		t.Fatalf("Failed to create safe file: %v", err)
 	}
@@ -586,7 +586,7 @@ func TestEdgeCases_DirectoryTraversal(t *testing.T) {
 	defer cleanup()
 
 	// Create nested structure
-	err := os.MkdirAll(filepath.Join(tempDir, "a/b/c"), 0755)
+	err := os.MkdirAll(filepath.Join(tempDir, "a/b/c"), 0750)
 	if err != nil {
 		t.Fatalf("Failed to create nested dirs: %v", err)
 	}
@@ -652,7 +652,7 @@ func TestEdgeCases_PathSeparatorMixing(t *testing.T) {
 
 	// Create test file
 	testFile := filepath.Join(tempDir, "test.txt")
-	err := os.WriteFile(testFile, []byte("test"), 0644)
+	err := os.WriteFile(testFile, []byte("test"), 0600)
 	if err != nil {
 		t.Fatalf("Failed to create test file: %v", err)
 	}
@@ -683,7 +683,7 @@ func TestEdgeCases_RelativePathEdgeCases(t *testing.T) {
 
 	// Create test file
 	testFile := filepath.Join(tempDir, "test.txt")
-	err := os.WriteFile(testFile, []byte("test"), 0644)
+	err := os.WriteFile(testFile, []byte("test"), 0600)
 	if err != nil {
 		t.Fatalf("Failed to create test file: %v", err)
 	}

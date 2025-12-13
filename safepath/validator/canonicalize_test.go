@@ -496,7 +496,7 @@ func TestGetCanonicalBase(t *testing.T) {
 
 	// Create a file (not a directory)
 	tmpFile := filepath.Join(tmpDir, "notadir.txt")
-	if err := os.WriteFile(tmpFile, []byte("test"), 0644); err != nil { //nolint:gosec // G306: 0644 is appropriate for test files
+	if err := os.WriteFile(tmpFile, []byte("test"), 0600); err != nil { //nolint:gosec // G306: 0600 is secure permission for test files
 		t.Fatalf("Failed to create test file: %v", err)
 	}
 
