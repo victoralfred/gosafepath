@@ -371,9 +371,10 @@ func (v *Validator) validateExtension(path string) error {
 }
 
 // getCached retrieves a cached canonical path (thread-safe).
+// Uses write lock because LRU cache modifies state on reads (MoveToFront, hit counters).
 func (v *Validator) getCached(path string) (string, bool) {
-	v.mu.RLock()
-	defer v.mu.RUnlock()
+	v.mu.Lock()
+	defer v.mu.Unlock()
 	return v.cache.get(path)
 }
 
