@@ -1,15 +1,13 @@
 version: 2
 run:
-  # Explicitly set the targeted Go version to 1.25.
+  # Explicitly set the targeted Go version to 1.24 to match the CI environment
   go: '1.24' 
   modules-download-mode: readonly
   tests: true
-  # Use 'cfg' for relative paths, standard in v2
   relative-path-mode: cfg
 output:
   formats:
-    # Use 'colored-line-number' as requested by the linter warning
-    - format: colored-line-number 
+    - format: colored-line-number
       path: stdout
       print-linter-name: true
       print-issued-lines: true
@@ -45,8 +43,6 @@ linters:
               desc: io/ioutil is deprecated, use io or os instead
     dupl:
       threshold: 100
-    errorlint:
-      # No need for explicit 'true' flags; they are defaults when enabled
     exhaustive:
       default-signifies-exhaustive: false
     goconst:
@@ -75,7 +71,6 @@ linters:
     revive:
       confidence: 0.8
       rules:
-        # Simplified rules list, keeping all original names
         - name: blank-imports
         - name: context-as-argument
         - name: context-keys-type
@@ -138,6 +133,7 @@ formatters:
     gofmt:
       simplify: true
     goimports:
+      # CRITICAL: Replace 'github.com/voseghale/gowritter' with your project's actual module path
       local-prefixes:
         - github.com/voseghale/gowritter 
   exclusions:
