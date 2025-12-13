@@ -235,7 +235,7 @@ func TestCacheStatsString(t *testing.T) {
 	}
 }
 
-// Helper function
+// Helper function.
 func contains(s, substr string) bool {
 	return len(s) >= len(substr) && (s == substr || len(s) > len(substr) &&
 		(s[:len(substr)] == substr || s[len(s)-len(substr):] == substr ||
@@ -251,7 +251,7 @@ func containsMiddle(s, substr string) bool {
 	return false
 }
 
-// Benchmark tests
+// Benchmark tests.
 func BenchmarkCacheGet(b *testing.B) {
 	cache := newPathCache(1000)
 

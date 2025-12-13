@@ -449,9 +449,7 @@ func TestToAbsolute(t *testing.T) {
 			baseDir: tmpDir,
 			path:    ".",
 			wantErr: false,
-			checkFn: func(result string) bool {
-				return filepath.IsAbs(result)
-			},
+			checkFn: filepath.IsAbs,
 		},
 	}
 

@@ -119,7 +119,7 @@ func CheckURLEncoding(path string) error {
 }
 
 // CheckDoubleEncoding specifically checks for double URL encoding.
-// Double encoding: %252e%252e%252f -> %2e%2e%2f -> ../
+// Double encoding: %252e%252e%252f -> %2e%2e%2f -> ../.
 func CheckDoubleEncoding(path string) error {
 	if !strings.Contains(path, "%25") {
 		return nil

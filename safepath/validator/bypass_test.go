@@ -305,7 +305,7 @@ func TestDecodePathSafely(t *testing.T) {
 	}
 }
 
-// Security-focused test cases based on OWASP recommendations
+// Security-focused test cases based on OWASP recommendations.
 func TestOWASPBypassTechniques(t *testing.T) {
 	owaspTests := []struct {
 		name       string
@@ -359,7 +359,7 @@ func TestOWASPBypassTechniques(t *testing.T) {
 	}
 }
 
-// Benchmark tests for performance validation
+// Benchmark tests for performance validation.
 func BenchmarkDetectBypassAttempts(b *testing.B) {
 	paths := []string{
 		"normal/path/file.txt",

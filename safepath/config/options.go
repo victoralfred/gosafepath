@@ -72,7 +72,7 @@ func WithAuditor(auditor audit.Auditor) Option {
 // In strict mode:
 // - Symlinks are completely disallowed
 // - All security checks are enforced
-// - Suspicious patterns cause immediate rejection
+// - Suspicious patterns cause immediate rejection.
 func WithStrictMode(strict bool) Option {
 	return func(c *Config) {
 		c.StrictMode = strict

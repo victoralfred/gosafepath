@@ -149,8 +149,8 @@ func ResolveAbsolute(baseDir, path string) (string, error) {
 // NormalizeSeparators converts all path separators to the OS-native separator.
 // This is primarily for internal consistency and cross-platform compatibility.
 //
-// On Windows: Converts / to \
-// On Unix: Converts \ to / (if they appear in filenames)
+// On Windows: Converts / to \.
+// On Unix: Converts \ to / (if they appear in filenames).
 func NormalizeSeparators(path string) string {
 	return filepath.FromSlash(filepath.ToSlash(path))
 }

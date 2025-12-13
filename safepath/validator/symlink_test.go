@@ -9,6 +9,8 @@ import (
 	sperrors "github.com/voseghale/gowritter/safepath/errors"
 )
 
+const testFileName = "file.txt"
+
 // setupSymlinkTest creates a test directory structure with symlinks.
 // Returns the base directory and cleanup function.
 func setupSymlinkTest(t *testing.T) (string, func()) {
@@ -44,7 +46,7 @@ func setupSymlinkTest(t *testing.T) (string, func()) {
 	}
 
 	// Create files
-	safeFile := filepath.Join(safeDir, "file.txt")
+	safeFile := filepath.Join(safeDir, testFileName)
 	if err := os.WriteFile(safeFile, []byte("safe content"), 0644); err != nil { //nolint:gosec // G306: 0644 is appropriate for test files
 		cleanup()
 		t.Fatalf("Failed to create safe file: %v", err)
@@ -75,7 +77,7 @@ func TestValidateSymlink(t *testing.T) {
 		{
 			name: "regular file (not a symlink)",
 			setupLink: func() string {
-				return "file.txt"
+				return testFileName
 			},
 			wantErr: false,
 		},
@@ -83,7 +85,7 @@ func TestValidateSymlink(t *testing.T) {
 			name: "symlink to file within jail",
 			setupLink: func() string {
 				linkPath := filepath.Join(jailDir, "link-to-file")
-				targetPath := filepath.Join(jailDir, "file.txt")
+				targetPath := filepath.Join(jailDir, testFileName)
 				if err := os.Symlink(targetPath, linkPath); err != nil {
 					t.Fatalf("Failed to create symlink: %v", err)
 				}
@@ -95,7 +97,7 @@ func TestValidateSymlink(t *testing.T) {
 			name: "relative symlink within jail",
 			setupLink: func() string {
 				linkPath := filepath.Join(jailDir, "relative-link")
-				if err := os.Symlink("file.txt", linkPath); err != nil {
+				if err := os.Symlink(testFileName, linkPath); err != nil {
 					t.Fatalf("Failed to create symlink: %v", err)
 				}
 				return "relative-link"
@@ -176,7 +178,7 @@ func TestResolveSymlinkChain(t *testing.T) {
 		{
 			name: "regular file (no symlinks)",
 			setupChain: func() string {
-				return "file.txt"
+				return testFileName
 			},
 			maxDepth: 40,
 			wantErr:  false,
@@ -185,7 +187,7 @@ func TestResolveSymlinkChain(t *testing.T) {
 			name: "simple symlink chain (1 hop)",
 			setupChain: func() string {
 				link1 := filepath.Join(jailDir, "chain1")
-				target := filepath.Join(jailDir, "file.txt")
+				target := filepath.Join(jailDir, testFileName)
 				if err := os.Symlink(target, link1); err != nil {
 					t.Fatalf("Failed to create symlink: %v", err)
 				}
@@ -198,7 +200,7 @@ func TestResolveSymlinkChain(t *testing.T) {
 			name: "symlink chain (3 hops)",
 			setupChain: func() string {
 				// Create chain: chain3a -> chain3b -> chain3c -> file.txt
-				target := filepath.Join(jailDir, "file.txt")
+				target := filepath.Join(jailDir, testFileName)
 				chain3c := filepath.Join(jailDir, "chain3c")
 				chain3b := filepath.Join(jailDir, "chain3b")
 				chain3a := filepath.Join(jailDir, "chain3a")
@@ -253,7 +255,7 @@ func TestResolveSymlinkChain(t *testing.T) {
 			name: "chain exceeding max depth",
 			setupChain: func() string {
 				// Create a chain longer than maxDepth
-				prev := filepath.Join(jailDir, "file.txt")
+				prev := filepath.Join(jailDir, testFileName)
 				for i := 0; i < 6; i++ {
 					link := filepath.Join(jailDir, "deep-"+string(rune('a'+i)))
 					if err := os.Symlink(prev, link); err != nil {
@@ -326,7 +328,7 @@ func TestIsSymlink(t *testing.T) {
 
 	// Create a symlink for testing
 	linkPath := filepath.Join(jailDir, "test-link")
-	targetPath := filepath.Join(jailDir, "file.txt")
+	targetPath := filepath.Join(jailDir, testFileName)
 	if err := os.Symlink(targetPath, linkPath); err != nil {
 		t.Fatalf("Failed to create symlink: %v", err)
 	}
@@ -339,7 +341,7 @@ func TestIsSymlink(t *testing.T) {
 	}{
 		{
 			name:    "regular file",
-			path:    filepath.Join(jailDir, "file.txt"),
+			path:    filepath.Join(jailDir, testFileName),
 			want:    false,
 			wantErr: false,
 		},
@@ -401,7 +403,7 @@ func TestResolveSymlinkSafe(t *testing.T) {
 	}{
 		{
 			name:    "regular file",
-			path:    "file.txt",
+			path:    testFileName,
 			wantErr: false,
 		},
 		{
@@ -473,7 +475,7 @@ func TestContainsSymlink(t *testing.T) {
 	}{
 		{
 			name:    "regular file",
-			path:    filepath.Join(jailDir, "file.txt"),
+			path:    filepath.Join(jailDir, testFileName),
 			want:    false,
 			wantErr: false,
 		},
@@ -530,7 +532,7 @@ func TestValidateNoSymlinks(t *testing.T) {
 	}{
 		{
 			name:    "regular file",
-			path:    filepath.Join(jailDir, "file.txt"),
+			path:    filepath.Join(jailDir, testFileName),
 			wantErr: false,
 		},
 		{
@@ -563,7 +565,7 @@ func TestGetSymlinkChainDepth(t *testing.T) {
 
 	// Create various depth chains
 	// Depth 0: regular file
-	regularFile := filepath.Join(jailDir, "file.txt")
+	regularFile := filepath.Join(jailDir, testFileName)
 
 	// Depth 1: single symlink
 	depth1 := filepath.Join(jailDir, "depth1")

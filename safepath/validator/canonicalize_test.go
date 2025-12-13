@@ -562,7 +562,7 @@ func TestGetCanonicalBase(t *testing.T) {
 	}
 }
 
-// Test security-critical scenarios
+// Test security-critical scenarios.
 func TestCanonicalizeSecurityScenarios(t *testing.T) {
 	tmpDir := t.TempDir()
 
