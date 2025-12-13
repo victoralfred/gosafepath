@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/voseghale/gowritter/safepath/errors"
+	sperrors "github.com/voseghale/gowritter/safepath/errors"
 	"github.com/voseghale/gowritter/safepath/internal/pathutil"
 )
 
@@ -28,11 +28,11 @@ import (
 func Canonicalize(baseDir, path string) (string, error) {
 	// Validate inputs
 	if path == "" {
-		return "", errors.NewPathError("Canonicalize", path, errors.ErrEmptyPath)
+		return "", sperrors.NewPathError("Canonicalize", path, sperrors.ErrEmptyPath)
 	}
 
 	if baseDir == "" {
-		return "", errors.NewPathError("Canonicalize", baseDir, errors.ErrBaseDirNotExist)
+		return "", sperrors.NewPathError("Canonicalize", baseDir, sperrors.ErrBaseDirNotExist)
 	}
 
 	// Ensure baseDir is absolute and clean
@@ -40,7 +40,7 @@ func Canonicalize(baseDir, path string) (string, error) {
 	if !filepath.IsAbs(baseDir) {
 		abs, err := filepath.Abs(baseDir)
 		if err != nil {
-			return "", errors.NewPathError("Canonicalize", baseDir, err)
+			return "", sperrors.NewPathError("Canonicalize", baseDir, err)
 		}
 		baseDir = filepath.Clean(abs)
 	}
@@ -58,11 +58,11 @@ func Canonicalize(baseDir, path string) (string, error) {
 
 	// Verify the canonical path is within baseDir
 	if !pathutil.IsWithinBase(baseDir, absPath) {
-		return "", errors.NewPathErrorWithResolved(
+		return "", sperrors.NewPathErrorWithResolved(
 			"Canonicalize",
 			path,
 			absPath,
-			errors.ErrPathEscape,
+			sperrors.ErrPathEscape,
 		)
 	}
 
@@ -79,7 +79,7 @@ func Canonicalize(baseDir, path string) (string, error) {
 //   - Normalizes separators consistently
 func CleanPath(path string) (string, error) {
 	if path == "" {
-		return "", errors.NewPathError("CleanPath", path, errors.ErrEmptyPath)
+		return "", sperrors.NewPathError("CleanPath", path, sperrors.ErrEmptyPath)
 	}
 
 	// Use filepath.Clean for basic normalization
@@ -88,11 +88,11 @@ func CleanPath(path string) (string, error) {
 	// Additional validation: check for null bytes after cleaning
 	// Null bytes could bypass extension checks
 	if pathutil.HasNullByte(cleaned) {
-		return "", errors.NewValidationErrorWithDetails(
+		return "", sperrors.NewValidationErrorWithDetails(
 			cleaned,
 			"null byte detected",
 			"path contains \\x00 character",
-			errors.ErrNullByte,
+			sperrors.ErrNullByte,
 		)
 	}
 
@@ -106,18 +106,18 @@ func CleanPath(path string) (string, error) {
 // is always within the specified base directory.
 func ResolveAbsolute(baseDir, path string) (string, error) {
 	if path == "" {
-		return "", errors.NewPathError("ResolveAbsolute", path, errors.ErrEmptyPath)
+		return "", sperrors.NewPathError("ResolveAbsolute", path, sperrors.ErrEmptyPath)
 	}
 
 	if baseDir == "" {
-		return "", errors.NewPathError("ResolveAbsolute", baseDir, errors.ErrBaseDirNotExist)
+		return "", sperrors.NewPathError("ResolveAbsolute", baseDir, sperrors.ErrBaseDirNotExist)
 	}
 
 	// Ensure baseDir is absolute
 	if !filepath.IsAbs(baseDir) {
 		abs, err := filepath.Abs(baseDir)
 		if err != nil {
-			return "", errors.NewPathError("ResolveAbsolute", baseDir, err)
+			return "", sperrors.NewPathError("ResolveAbsolute", baseDir, err)
 		}
 		baseDir = abs
 	}
@@ -135,11 +135,11 @@ func ResolveAbsolute(baseDir, path string) (string, error) {
 
 	// Validate the resolved path is within baseDir
 	if !pathutil.IsWithinBase(baseDir, resolved) {
-		return "", errors.NewPathErrorWithResolved(
+		return "", sperrors.NewPathErrorWithResolved(
 			"ResolveAbsolute",
 			path,
 			resolved,
-			errors.ErrPathEscape,
+			sperrors.ErrPathEscape,
 		)
 	}
 
@@ -162,7 +162,7 @@ func NormalizeSeparators(path string) string {
 //   - Excessively long components
 func ValidatePathComponents(path string) error {
 	if path == "" {
-		return errors.NewPathError("ValidatePathComponents", path, errors.ErrEmptyPath)
+		return sperrors.NewPathError("ValidatePathComponents", path, sperrors.ErrEmptyPath)
 	}
 
 	// Split path into components
@@ -171,32 +171,32 @@ func ValidatePathComponents(path string) error {
 	for i, component := range components {
 		// Check for null bytes in component
 		if pathutil.HasNullByte(component) {
-			return errors.NewValidationErrorWithDetails(
+			return sperrors.NewValidationErrorWithDetails(
 				path,
 				"null byte in path component",
 				"component "+component+" contains \\x00",
-				errors.ErrNullByte,
+				sperrors.ErrNullByte,
 			)
 		}
 
 		// Check for suspicious patterns
 		// After cleaning, we shouldn't see .. components
 		if component == ".." {
-			return errors.NewValidationErrorWithDetails(
+			return sperrors.NewValidationErrorWithDetails(
 				path,
 				"path traversal component detected",
 				fmt.Sprintf("component %d is '..'", i),
-				errors.ErrBypassAttempt,
+				sperrors.ErrBypassAttempt,
 			)
 		}
 
 		// Check component length (prevent resource exhaustion)
 		if len(component) > 255 {
-			return errors.NewValidationErrorWithDetails(
+			return sperrors.NewValidationErrorWithDetails(
 				path,
 				"path component too long",
 				"component exceeds 255 bytes",
-				errors.ErrInvalidPath,
+				sperrors.ErrInvalidPath,
 			)
 		}
 	}
@@ -209,14 +209,14 @@ func ValidatePathComponents(path string) error {
 // doesn't escape the base directory.
 func SafeJoin(baseDir string, elem ...string) (string, error) {
 	if baseDir == "" {
-		return "", errors.NewPathError("SafeJoin", baseDir, errors.ErrBaseDirNotExist)
+		return "", sperrors.NewPathError("SafeJoin", baseDir, sperrors.ErrBaseDirNotExist)
 	}
 
 	// Ensure baseDir is absolute
 	if !filepath.IsAbs(baseDir) {
 		abs, err := filepath.Abs(baseDir)
 		if err != nil {
-			return "", errors.NewPathError("SafeJoin", baseDir, err)
+			return "", sperrors.NewPathError("SafeJoin", baseDir, err)
 		}
 		baseDir = abs
 	}
@@ -231,11 +231,11 @@ func SafeJoin(baseDir string, elem ...string) (string, error) {
 
 	// Validate it's within baseDir
 	if !pathutil.IsWithinBase(baseDir, result) {
-		return "", errors.NewPathErrorWithResolved(
+		return "", sperrors.NewPathErrorWithResolved(
 			"SafeJoin",
 			filepath.Join(elem...),
 			result,
-			errors.ErrPathEscape,
+			sperrors.ErrPathEscape,
 		)
 	}
 
@@ -278,14 +278,14 @@ func IsPathNormalized(path string) bool {
 // the base directory path.
 func GetCanonicalBase(baseDir string) (string, error) {
 	if baseDir == "" {
-		return "", errors.NewPathError("GetCanonicalBase", baseDir, errors.ErrBaseDirNotExist)
+		return "", sperrors.NewPathError("GetCanonicalBase", baseDir, sperrors.ErrBaseDirNotExist)
 	}
 
 	// Convert to absolute if needed
 	if !filepath.IsAbs(baseDir) {
 		abs, err := filepath.Abs(baseDir)
 		if err != nil {
-			return "", errors.NewPathError("GetCanonicalBase", baseDir, err)
+			return "", sperrors.NewPathError("GetCanonicalBase", baseDir, err)
 		}
 		baseDir = abs
 	}
@@ -296,9 +296,9 @@ func GetCanonicalBase(baseDir string) (string, error) {
 	// Validate the base directory exists and is a directory
 	if err := pathutil.ValidateBasedir(canonical); err != nil {
 		if pathutil.Exists(canonical) {
-			return "", errors.NewPathError("GetCanonicalBase", canonical, errors.ErrBaseDirNotDir)
+			return "", sperrors.NewPathError("GetCanonicalBase", canonical, sperrors.ErrBaseDirNotDir)
 		}
-		return "", errors.NewPathError("GetCanonicalBase", canonical, errors.ErrBaseDirNotExist)
+		return "", sperrors.NewPathError("GetCanonicalBase", canonical, sperrors.ErrBaseDirNotExist)
 	}
 
 	return canonical, nil

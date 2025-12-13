@@ -6,7 +6,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/voseghale/gowritter/safepath/errors"
+	sperrors "github.com/voseghale/gowritter/safepath/errors"
 	"github.com/voseghale/gowritter/safepath/internal/pathutil"
 )
 
@@ -48,11 +48,11 @@ func DetectBypassAttempts(path string) error {
 // Example: "file.txt\x00.jpg" might bypass a ".jpg" extension check.
 func CheckNullBytes(path string) error {
 	if pathutil.HasNullByte(path) {
-		return errors.NewValidationErrorWithDetails(
+		return sperrors.NewValidationErrorWithDetails(
 			path,
 			"null byte injection detected",
 			"path contains \\x00 character",
-			errors.ErrNullByte,
+			sperrors.ErrNullByte,
 		)
 	}
 	return nil
@@ -72,11 +72,11 @@ func CheckURLEncoding(path string) error {
 
 	// Check for double encoding (% encoded as %25)
 	if strings.Contains(path, "%25") {
-		return errors.NewValidationErrorWithDetails(
+		return sperrors.NewValidationErrorWithDetails(
 			path,
 			"double URL encoding detected",
 			"contains %25 (encoded %)",
-			errors.ErrBypassAttempt,
+			sperrors.ErrBypassAttempt,
 		)
 	}
 
@@ -86,31 +86,31 @@ func CheckURLEncoding(path string) error {
 		// Path was URL encoded
 		// Check if decoded version contains path traversal patterns
 		if strings.Contains(decoded, "..") {
-			return errors.NewValidationErrorWithDetails(
+			return sperrors.NewValidationErrorWithDetails(
 				path,
 				"URL encoded path traversal detected",
 				"decodes to path containing '..'",
-				errors.ErrBypassAttempt,
+				sperrors.ErrBypassAttempt,
 			)
 		}
 
 		// Check for encoded slashes
 		if strings.Contains(strings.ToLower(path), "%2f") || strings.Contains(strings.ToLower(path), "%5c") {
-			return errors.NewValidationErrorWithDetails(
+			return sperrors.NewValidationErrorWithDetails(
 				path,
 				"URL encoded path separator detected",
 				"contains %2F or %5C (encoded / or \\)",
-				errors.ErrBypassAttempt,
+				sperrors.ErrBypassAttempt,
 			)
 		}
 
 		// Check for encoded dots
 		if strings.Contains(strings.ToLower(path), "%2e") {
-			return errors.NewValidationErrorWithDetails(
+			return sperrors.NewValidationErrorWithDetails(
 				path,
 				"URL encoded dot detected",
 				"contains %2E (encoded .)",
-				errors.ErrBypassAttempt,
+				sperrors.ErrBypassAttempt,
 			)
 		}
 	}
@@ -138,11 +138,11 @@ func CheckDoubleEncoding(path string) error {
 
 	// If double decoding produces different result, it's double encoded
 	if decoded2 != decoded1 && decoded2 != path {
-		return errors.NewValidationErrorWithDetails(
+		return sperrors.NewValidationErrorWithDetails(
 			path,
 			"double URL encoding detected",
 			"path is double-encoded",
-			errors.ErrBypassAttempt,
+			sperrors.ErrBypassAttempt,
 		)
 	}
 
@@ -158,11 +158,11 @@ func CheckUnicodeNormalization(path string) error {
 		// Check for fullwidth characters (often used in bypass attempts)
 		// Fullwidth range: U+FF00 to U+FFEF
 		if r >= 0xFF00 && r <= 0xFFEF {
-			return errors.NewValidationErrorWithDetails(
+			return sperrors.NewValidationErrorWithDetails(
 				path,
 				"fullwidth Unicode character detected",
 				"path contains fullwidth Unicode",
-				errors.ErrBypassAttempt,
+				sperrors.ErrBypassAttempt,
 			)
 		}
 
@@ -184,21 +184,21 @@ func CheckUnicodeNormalization(path string) error {
 		case '\u2044': // FRACTION SLASH
 			fallthrough
 		case '\u29F8': // BIG SOLIDUS
-			return errors.NewValidationErrorWithDetails(
+			return sperrors.NewValidationErrorWithDetails(
 				path,
 				"Unicode lookalike character detected",
 				"path contains Unicode character resembling . or /",
-				errors.ErrBypassAttempt,
+				sperrors.ErrBypassAttempt,
 			)
 		}
 
 		// Check for combining characters that could alter meaning
 		if unicode.Is(unicode.Mn, r) || unicode.Is(unicode.Mc, r) || unicode.Is(unicode.Me, r) {
-			return errors.NewValidationErrorWithDetails(
+			return sperrors.NewValidationErrorWithDetails(
 				path,
 				"Unicode combining character detected",
 				"path contains combining character",
-				errors.ErrBypassAttempt,
+				sperrors.ErrBypassAttempt,
 			)
 		}
 	}
@@ -216,22 +216,22 @@ func CheckSuspiciousPatterns(path string) error {
 	// Check for control characters (except tab and newline in specific contexts)
 	for i, r := range path {
 		if unicode.IsControl(r) && r != '\t' && r != '\n' && r != '\r' {
-			return errors.NewValidationErrorWithDetails(
+			return sperrors.NewValidationErrorWithDetails(
 				path,
 				"control character detected",
 				fmt.Sprintf("path contains control character at position %d", i),
-				errors.ErrBypassAttempt,
+				sperrors.ErrBypassAttempt,
 			)
 		}
 	}
 
 	// Check for multiple consecutive dots (more than 2)
 	if strings.Contains(path, "...") {
-		return errors.NewValidationErrorWithDetails(
+		return sperrors.NewValidationErrorWithDetails(
 			path,
 			"multiple consecutive dots detected",
 			"path contains '...'",
-			errors.ErrBypassAttempt,
+			sperrors.ErrBypassAttempt,
 		)
 	}
 
@@ -242,21 +242,21 @@ func CheckSuspiciousPatterns(path string) error {
 		// Mixed separators can indicate bypass attempt
 		// However, on Windows, this might be legitimate in some cases
 		// We'll flag it as suspicious
-		return errors.NewValidationErrorWithDetails(
+		return sperrors.NewValidationErrorWithDetails(
 			path,
 			"mixed path separators detected",
 			"path contains both / and \\",
-			errors.ErrBypassAttempt,
+			sperrors.ErrBypassAttempt,
 		)
 	}
 
 	// Check for unusual whitespace patterns
 	if strings.Contains(path, "\t") || strings.Contains(path, "\n") || strings.Contains(path, "\r") {
-		return errors.NewValidationErrorWithDetails(
+		return sperrors.NewValidationErrorWithDetails(
 			path,
 			"unusual whitespace detected",
 			"path contains tab or newline characters",
-			errors.ErrBypassAttempt,
+			sperrors.ErrBypassAttempt,
 		)
 	}
 
@@ -267,11 +267,11 @@ func CheckSuspiciousPatterns(path string) error {
 			// This is actually valid for hidden files on Unix
 			// Only flag if there are multiple leading dots
 			if strings.HasPrefix(trimmed, "..") && len(trimmed) > 2 && trimmed[2] != '/' && trimmed[2] != '\\' {
-				return errors.NewValidationErrorWithDetails(
+				return sperrors.NewValidationErrorWithDetails(
 					path,
 					"suspicious dot pattern detected",
 					"path has unusual leading dots",
-					errors.ErrBypassAttempt,
+					sperrors.ErrBypassAttempt,
 				)
 			}
 		}
@@ -337,22 +337,22 @@ func DecodePathSafely(path string) (string, error) {
 	// Attempt to decode
 	decoded, err := url.QueryUnescape(path)
 	if err != nil {
-		return "", errors.NewValidationErrorWithDetails(
+		return "", sperrors.NewValidationErrorWithDetails(
 			path,
 			"invalid URL encoding",
 			err.Error(),
-			errors.ErrInvalidPath,
+			sperrors.ErrInvalidPath,
 		)
 	}
 
 	// Check if decoded path contains path traversal sequences
 	// URL encoding path traversal is inherently suspicious
 	if pathutil.ContainsDotDot(decoded) {
-		return "", errors.NewValidationErrorWithDetails(
+		return "", sperrors.NewValidationErrorWithDetails(
 			path,
 			"URL encoded path traversal detected",
 			"decoded path contains '..'",
-			errors.ErrBypassAttempt,
+			sperrors.ErrBypassAttempt,
 		)
 	}
 
