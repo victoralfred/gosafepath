@@ -128,8 +128,7 @@ issues:
 severity:
   default: error
   rules:
-    - linters:
-        - gosec
+    - linters: [gosec]
       severity: warning
 formatters:
   enable:
