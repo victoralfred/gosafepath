@@ -259,7 +259,7 @@ go test -fuzz=FuzzValidatePath -fuzztime=2m ./safepath
 gosec ./safepath/...
 ```
 
-## 🏗️ Architecture
+## Architecture
 
 ### Package Structure
 
@@ -286,14 +286,6 @@ safepath/
 ├── errors/                  # Error types
 └── internal/                # Internal utilities
 ```
-
-### Design Principles
-
-- **SOLID Design**: Highly modular with single responsibility
-- **Security First**: Zero false negatives for path traversal
-- **Clean Code**: Passes all linters (gosec, staticcheck, golangci-lint)
-- **Thread Safe**: All operations safe for concurrent use
-- **Well Tested**: >90% code coverage, 100% security path coverage
 
 ## Audit Logging
 
