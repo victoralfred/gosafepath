@@ -76,18 +76,22 @@ jobs:
 
     steps:
       - name: Checkout code
+        # Use a modern, stable version
         uses: actions/checkout@v4
 
       - name: Set up Go
+        # Use a modern, stable version
         uses: actions/setup-go@v5
         with:
-          go-version: '1.25'
+          # Use a currently supported Go version
+          go-version: '1.22' 
           cache: true
 
       - name: golangci-lint
-        uses: golangci/golangci-lint-action@v7
+        # Use a modern, stable version (e.g., v9 is common now)
+        uses: golangci/golangci-lint-action@v5
         with:
-          version: v2.7.0
+          version: latest
           args: --timeout=5m --verbose
 
   security:
