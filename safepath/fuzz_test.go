@@ -87,7 +87,7 @@ func FuzzBypassDetection(f *testing.F) {
 	})
 }
 
-// FuzzSafePath_ReadFile fuzzes the ReadFile operation.
+// FuzzSafePath_ReadFile fuzzes the ReadFile operation test.
 func FuzzSafePath_ReadFile(f *testing.F) {
 	baseDir := f.TempDir()
 
