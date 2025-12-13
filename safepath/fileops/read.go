@@ -32,7 +32,8 @@ func Open(v *validator.Validator, aud audit.Auditor, path string) (*os.File, err
 //   - os.O_TRUNC: Truncate file on open
 //
 // Example:
-//   f, err := OpenFile(v, aud, "data.txt", os.O_RDWR|os.O_CREATE, 0644)
+//
+//	f, err := OpenFile(v, aud, "data.txt", os.O_RDWR|os.O_CREATE, 0644)
 func OpenFile(v *validator.Validator, aud audit.Auditor, path string, flag int, perm os.FileMode) (*os.File, error) {
 	// Validate path
 	canonicalPath, err := v.ValidatePath(path)

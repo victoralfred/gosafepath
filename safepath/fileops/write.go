@@ -25,7 +25,8 @@ func Create(v *validator.Validator, aud audit.Auditor, path string) (*os.File, e
 // The file is created with the specified permissions.
 //
 // Example:
-//   err := WriteFile(v, aud, "config.json", []byte("{}"), 0644)
+//
+//	err := WriteFile(v, aud, "config.json", []byte("{}"), 0644)
 func WriteFile(v *validator.Validator, aud audit.Auditor, path string, data []byte, perm os.FileMode) error {
 	// Validate path
 	canonicalPath, err := v.ValidatePath(path)

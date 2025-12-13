@@ -148,11 +148,11 @@ func TestWriterAuditor_LogError(t *testing.T) {
 	auditor := NewWriterAuditor(&buf)
 
 	event := &ErrorEvent{
-		Timestamp:  time.Date(2025, 12, 13, 10, 30, 0, 0, time.UTC),
-		Operation:  "ReadFile",
-		Path:       "/test/file.txt",
-		Error:      "permission denied",
-		ErrorType:  "PermissionDenied",
+		Timestamp:   time.Date(2025, 12, 13, 10, 30, 0, 0, time.UTC),
+		Operation:   "ReadFile",
+		Path:        "/test/file.txt",
+		Error:       "permission denied",
+		ErrorType:   "PermissionDenied",
 		Recoverable: false,
 	}
 
