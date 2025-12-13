@@ -44,7 +44,7 @@ jobs:
             exit 1
           fi
 
-      - name: Vet
+      - name: Go Vet
         run: go vet ./...
 
       - name: Run tests
