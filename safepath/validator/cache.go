@@ -122,12 +122,12 @@ func (c *pathCache) stats() *CacheStats {
 	}
 
 	return &CacheStats{
-		Size:     c.size(),
-		MaxSize:  c.maxSize,
-		Hits:     c.hits,
-		Misses:   c.misses,
-		HitRate:  hitRate,
-		Total:    total,
+		Size:    c.size(),
+		MaxSize: c.maxSize,
+		Hits:    c.hits,
+		Misses:  c.misses,
+		HitRate: hitRate,
+		Total:   total,
 	}
 }
 
