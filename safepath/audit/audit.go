@@ -115,16 +115,16 @@ type ErrorEvent struct {
 type Severity int
 
 const (
-	// SeverityLow indicates a low-severity violation (informational)
+	// SeverityLow indicates a low-severity violation (informational).
 	SeverityLow Severity = iota
 
-	// SeverityMedium indicates a medium-severity violation (suspicious activity)
+	// SeverityMedium indicates a medium-severity violation (suspicious activity).
 	SeverityMedium
 
-	// SeverityHigh indicates a high-severity violation (likely attack attempt)
+	// SeverityHigh indicates a high-severity violation (likely attack attempt).
 	SeverityHigh
 
-	// SeverityCritical indicates a critical-severity violation (definite attack)
+	// SeverityCritical indicates a critical-severity violation (definite attack).
 	SeverityCritical
 )
 
@@ -199,13 +199,13 @@ func NewNoopAuditor() *NoopAuditor {
 }
 
 // LogAccess does nothing.
-func (n *NoopAuditor) LogAccess(event *AccessEvent) {}
+func (n *NoopAuditor) LogAccess(_ *AccessEvent) {}
 
 // LogViolation does nothing.
-func (n *NoopAuditor) LogViolation(event *ViolationEvent) {}
+func (n *NoopAuditor) LogViolation(_ *ViolationEvent) {}
 
 // LogError does nothing.
-func (n *NoopAuditor) LogError(event *ErrorEvent) {}
+func (n *NoopAuditor) LogError(_ *ErrorEvent) {}
 
 // Close does nothing.
 func (n *NoopAuditor) Close() error {

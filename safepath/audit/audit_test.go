@@ -549,10 +549,10 @@ type mockAuditor struct {
 	closeErr error
 }
 
-func (m *mockAuditor) LogAccess(event *AccessEvent)       {}
-func (m *mockAuditor) LogViolation(event *ViolationEvent) {}
-func (m *mockAuditor) LogError(event *ErrorEvent)         {}
-func (m *mockAuditor) Close() error                       { return m.closeErr }
+func (m *mockAuditor) LogAccess(_ *AccessEvent)       {}
+func (m *mockAuditor) LogViolation(_ *ViolationEvent) {}
+func (m *mockAuditor) LogError(_ *ErrorEvent)         {}
+func (m *mockAuditor) Close() error                   { return m.closeErr }
 
 // safeBuffer is a thread-safe buffer for testing concurrent writes.
 type safeBuffer struct {
