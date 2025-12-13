@@ -48,7 +48,7 @@ func FuzzValidatePath(f *testing.F) {
 		f.Fatal(err)
 	}
 
-	f.Fuzz(func(t *testing.T, path string) {
+	f.Fuzz(func(_ *testing.T, path string) {
 		// Just ensure ValidatePath doesn't panic
 		// We don't care about the result, just that it handles all inputs gracefully
 		_, _ = sp.ReadFile(path)
@@ -81,7 +81,7 @@ func FuzzBypassDetection(f *testing.F) {
 		f.Fatal(err)
 	}
 
-	f.Fuzz(func(t *testing.T, path string) {
+	f.Fuzz(func(_ *testing.T, path string) {
 		// Should not panic even with malicious inputs
 		_, _ = sp.ReadFile(path)
 	})
@@ -111,7 +111,7 @@ func FuzzSafePath_ReadFile(f *testing.F) {
 		f.Fatal(err)
 	}
 
-	f.Fuzz(func(t *testing.T, path string) {
+	f.Fuzz(func(_ *testing.T, path string) {
 		_, _ = sp.ReadFile(path)
 	})
 }
@@ -130,7 +130,7 @@ func FuzzSafePath_WriteFile(f *testing.F) {
 		f.Fatal(err)
 	}
 
-	f.Fuzz(func(t *testing.T, path string, data []byte) {
+	f.Fuzz(func(_ *testing.T, path string, data []byte) {
 		_ = sp.WriteFile(path, data, 0600)
 	})
 }
@@ -156,7 +156,7 @@ func FuzzSafePath_Stat(f *testing.F) {
 		f.Fatal(err)
 	}
 
-	f.Fuzz(func(t *testing.T, path string) {
+	f.Fuzz(func(_ *testing.T, path string) {
 		_, _ = sp.Stat(path)
 	})
 }
@@ -176,7 +176,7 @@ func FuzzSafePath_Remove(f *testing.F) {
 		f.Fatal(err)
 	}
 
-	f.Fuzz(func(t *testing.T, path string) {
+	f.Fuzz(func(_ *testing.T, path string) {
 		// Create file first (might fail, that's okay)
 		_ = sp.WriteFile(path, []byte("test"), 0600)
 
@@ -200,7 +200,7 @@ func FuzzSafePath_Mkdir(f *testing.F) {
 		f.Fatal(err)
 	}
 
-	f.Fuzz(func(t *testing.T, path string) {
+	f.Fuzz(func(_ *testing.T, path string) {
 		_ = sp.Mkdir(path, 0700)
 	})
 }
@@ -219,7 +219,7 @@ func FuzzSafePath_Rename(f *testing.F) {
 		f.Fatal(err)
 	}
 
-	f.Fuzz(func(t *testing.T, oldPath, newPath string) {
+	f.Fuzz(func(_ *testing.T, oldPath, newPath string) {
 		// Create source file (might fail, that's okay)
 		_ = sp.WriteFile(oldPath, []byte("test"), 0600)
 
@@ -246,7 +246,7 @@ func FuzzSafePath_WithExtensions(f *testing.F) {
 		f.Fatal(err)
 	}
 
-	f.Fuzz(func(t *testing.T, path string) {
+	f.Fuzz(func(_ *testing.T, path string) {
 		_, _ = sp.ReadFile(path)
 	})
 }
@@ -269,7 +269,7 @@ func FuzzSafePath_LongPaths(f *testing.F) {
 		f.Fatal(err)
 	}
 
-	f.Fuzz(func(t *testing.T, path string) {
+	f.Fuzz(func(_ *testing.T, path string) {
 		_, _ = sp.ReadFile(path)
 	})
 }
@@ -309,7 +309,7 @@ func FuzzSafePath_SpecialCharacters(f *testing.F) {
 		f.Fatal(err)
 	}
 
-	f.Fuzz(func(t *testing.T, path string) {
+	f.Fuzz(func(_ *testing.T, path string) {
 		_, _ = sp.ReadFile(path)
 	})
 }
@@ -342,7 +342,7 @@ func FuzzSafePath_UnicodeNormalization(f *testing.F) {
 		f.Fatal(err)
 	}
 
-	f.Fuzz(func(t *testing.T, path string) {
+	f.Fuzz(func(_ *testing.T, path string) {
 		_, _ = sp.ReadFile(path)
 	})
 }
@@ -359,7 +359,7 @@ func FuzzSafePath_ConcurrentOperations(f *testing.F) {
 		f.Fatal(err)
 	}
 
-	f.Fuzz(func(t *testing.T, path string) {
+	f.Fuzz(func(_ *testing.T, path string) {
 		// Launch multiple operations concurrently
 		done := make(chan bool, 5)
 
@@ -410,7 +410,7 @@ func FuzzSafePath_CacheValidation(f *testing.F) {
 		f.Fatal(err)
 	}
 
-	f.Fuzz(func(t *testing.T, path string) {
+	f.Fuzz(func(_ *testing.T, path string) {
 		// Call multiple times to test cache hits
 		for i := 0; i < 10; i++ {
 			_, _ = sp.ReadFile(path)
@@ -425,7 +425,7 @@ func FuzzSafePath_ConfigOptions(f *testing.F) {
 	f.Add("test.txt", true, true, false)
 	f.Add("../../../etc/passwd", false, false, true)
 
-	f.Fuzz(func(t *testing.T, path string, symlinks, bypass, strict bool) {
+	f.Fuzz(func(_ *testing.T, path string, symlinks, bypass, strict bool) {
 		sp, err := safepath.New(baseDir,
 			safepath.WithSymlinks(symlinks),
 			safepath.WithBypassDetection(bypass),
