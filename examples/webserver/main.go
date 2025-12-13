@@ -17,9 +17,9 @@ import (
 )
 
 var (
-	sp         *safepath.SafePath
-	uploadDir  string
-	auditLog   *audit.StructuredLogger
+	sp        *safepath.SafePath
+	uploadDir string
+	auditLog  *audit.StructuredLogger
 )
 
 func main() {

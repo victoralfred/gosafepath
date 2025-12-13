@@ -167,7 +167,7 @@ func example2_CustomAuditLogging() {
 	// Perform some operations
 	sp.WriteFile("file1.txt", []byte("test"), 0600)
 	sp.ReadFile("file1.txt")
-	sp.ReadFile("nonexistent.txt") // Will fail
+	sp.ReadFile("nonexistent.txt")     // Will fail
 	sp.ReadFile("../../../etc/passwd") // Will be blocked
 
 	// Print audit log
