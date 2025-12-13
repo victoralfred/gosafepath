@@ -83,8 +83,7 @@ jobs:
           with:
             # Sets the environment Go version to match your project
             go-version: '1.22.3' 
-            cache: true
-  
+            cache: false
         - name: golangci-lint
           uses: golangci/golangci-lint-action@v5
           with:

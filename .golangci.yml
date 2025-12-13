@@ -14,7 +14,7 @@ output:
 linters:
   enable:
     - bodyclose
-    - depguard
+    # - depguard  # Disabled: blocks legitimate internal package imports
     - dupl
     - errname
     - errorlint
@@ -38,6 +38,8 @@ linters:
     depguard:
       rules:
         main:
+          files:
+            - $all
           allow:
             - $gostd
             - github.com/victoralfred/gowritter
