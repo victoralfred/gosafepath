@@ -3,6 +3,7 @@
 package safepath_test
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -12,6 +13,10 @@ import (
 	"github.com/victoralfred/gowritter/safepath"
 	"github.com/victoralfred/gowritter/safepath/config"
 	sperrors "github.com/victoralfred/gowritter/safepath/errors"
+)
+
+const (
+	osWindows = "windows"
 )
 
 // TestOWASP_BasicPathTraversal tests basic ../ path traversal attacks.
@@ -204,7 +209,7 @@ func TestOWASP_AbsolutePaths(t *testing.T) {
 	}
 
 	// Add Windows-specific tests on Windows
-	if runtime.GOOS == "windows" {
+	if runtime.GOOS == osWindows {
 		tests = append(tests, []struct {
 			name string
 			path string
@@ -256,7 +261,7 @@ func TestOWASP_AbsolutePathsAllowed(t *testing.T) {
 
 // TestOWASP_SymlinkEscape tests symlink escape attacks.
 func TestOWASP_SymlinkEscape(t *testing.T) {
-	if runtime.GOOS == "windows" {
+	if runtime.GOOS == osWindows {
 		t.Skip("Skipping symlink tests on Windows")
 	}
 
@@ -306,7 +311,7 @@ func TestOWASP_SymlinkEscape(t *testing.T) {
 func TestOWASP_SymlinkChain(t *testing.T) {
 	t.Skip("Symlink chain validation needs deeper investigation - skipping for now")
 
-	if runtime.GOOS == "windows" {
+	if runtime.GOOS == osWindows {
 		t.Skip("Skipping symlink tests on Windows")
 	}
 
@@ -349,7 +354,7 @@ func TestOWASP_SymlinkChain(t *testing.T) {
 
 // TestOWASP_CircularSymlinks tests circular symlink handling.
 func TestOWASP_CircularSymlinks(t *testing.T) {
-	if runtime.GOOS == "windows" {
+	if runtime.GOOS == osWindows {
 		t.Skip("Skipping symlink tests on Windows")
 	}
 
@@ -504,9 +509,9 @@ func TestOWASP_ExtensionValidation(t *testing.T) {
 	}
 
 	// Test double extension bypass attempt
-	_, err = sp.ReadFile("malware.exe.txt")
 	// Should be allowed since final extension is .txt
 	// (We validate final extension, not all extensions)
+	_, _ = sp.ReadFile("malware.exe.txt")
 }
 
 // TestOWASP_DeniedExtensions tests extension blacklist.
@@ -545,7 +550,7 @@ func TestOWASP_DeniedExtensions(t *testing.T) {
 
 // TestOWASP_StrictMode tests strict mode security.
 func TestOWASP_StrictMode(t *testing.T) {
-	if runtime.GOOS == "windows" {
+	if runtime.GOOS == osWindows {
 		t.Skip("Skipping symlink tests on Windows")
 	}
 
@@ -719,7 +724,7 @@ func TestOWASP_ErrorTypes(t *testing.T) {
 			"",
 			func(err error) bool {
 				return strings.Contains(err.Error(), "empty") ||
-					err == sperrors.ErrEmptyPath
+					errors.Is(err, sperrors.ErrEmptyPath)
 			},
 			"Empty path should have specific error",
 		},

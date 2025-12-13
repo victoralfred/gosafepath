@@ -63,7 +63,7 @@ func TestRace_ConcurrentCacheAccess(t *testing.T) {
 	wg.Add(numGoroutines)
 
 	for i := 0; i < numGoroutines; i++ {
-		go func(id int) {
+		go func(_ int) {
 			defer wg.Done()
 			// Each goroutine validates many paths
 			for j := 0; j < numPaths; j++ {
@@ -488,7 +488,7 @@ func TestRace_ConcurrentWalk(t *testing.T) {
 			defer wg.Done()
 			for j := 0; j < numIterations; j++ {
 				count := 0
-				_ = sp.Walk(".", func(path string, info os.FileInfo, err error) error {
+				_ = sp.Walk(".", func(_ string, _ os.FileInfo, _ error) error {
 					count++
 					return nil
 				})
@@ -568,7 +568,7 @@ func TestRace_ConcurrentValidationWithTraversal(t *testing.T) {
 	}
 
 	for i := 0; i < numGoroutines; i++ {
-		go func(id int) {
+		go func(_ int) {
 			defer wg.Done()
 			for j := 0; j < numIterations; j++ {
 				path := paths[j%len(paths)]
