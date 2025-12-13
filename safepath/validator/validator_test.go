@@ -161,7 +161,9 @@ func TestValidatorWithStrictMode(t *testing.T) {
 	// Create a symlink in the test directory
 	linkPath := filepath.Join(baseDir, "testlink")
 	targetPath := filepath.Join(baseDir, "file.txt")
-	os.Symlink(targetPath, linkPath)
+	if err := os.Symlink(targetPath, linkPath); err != nil {
+		t.Fatalf("Failed to create symlink: %v", err)
+	}
 
 	cfg := config.StrictConfig()
 	v, err := New(baseDir, cfg)
@@ -317,7 +319,7 @@ func TestValidatorClearCache(t *testing.T) {
 	}
 
 	// Add entry to cache
-	v.ValidatePath("file.txt")
+	_, _ = v.ValidatePath("file.txt")
 
 	// Check cache has entries
 	stats := v.CacheStats()
@@ -514,8 +516,12 @@ func TestValidatorWithSymlinkResolution(t *testing.T) {
 	// Create symlink
 	targetPath := filepath.Join(baseDir, "target.txt")
 	linkPath := filepath.Join(baseDir, "link.txt")
-	os.WriteFile(targetPath, []byte("test"), 0644)
-	os.Symlink(targetPath, linkPath)
+	if err := os.WriteFile(targetPath, []byte("test"), 0644); err != nil { //nolint:gosec // G306: 0644 is appropriate for test files
+		t.Fatalf("Failed to create target file: %v", err)
+	}
+	if err := os.Symlink(targetPath, linkPath); err != nil {
+		t.Fatalf("Failed to create symlink: %v", err)
+	}
 
 	cfg := config.DefaultConfig()
 	cfg.AllowSymlinks = true
@@ -553,9 +559,15 @@ func setupValidatorTest(t *testing.T) (string, func()) {
 
 	// Create test files and directories
 	subdir := filepath.Join(baseDir, "subdir")
-	os.MkdirAll(subdir, 0755)
-	os.WriteFile(filepath.Join(baseDir, "file.txt"), []byte("test"), 0644)
-	os.WriteFile(filepath.Join(subdir, "file.txt"), []byte("test"), 0644)
+	if err := os.MkdirAll(subdir, 0755); err != nil {
+		t.Fatalf("Failed to create subdir: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(baseDir, "file.txt"), []byte("test"), 0644); err != nil { //nolint:gosec // G306: 0644 is appropriate for test files
+		t.Fatalf("Failed to create file: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(subdir, "file.txt"), []byte("test"), 0644); err != nil { //nolint:gosec // G306: 0644 is appropriate for test files
+		t.Fatalf("Failed to create file: %v", err)
+	}
 
 	cleanup := func() {
 		os.RemoveAll(baseDir)

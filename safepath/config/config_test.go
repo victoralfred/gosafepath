@@ -5,6 +5,11 @@ import (
 	"testing"
 )
 
+const (
+	testChangedExt = ".changed"
+	testFileName   = "file.txt"
+)
+
 func TestDefaultConfig(t *testing.T) {
 	cfg := DefaultConfig()
 
@@ -132,8 +137,8 @@ func TestConfigClone(t *testing.T) {
 	}
 
 	// Modify clone and verify original is unchanged
-	clone.AllowedExtensions[0] = ".changed"
-	if original.AllowedExtensions[0] == ".changed" {
+	clone.AllowedExtensions[0] = testChangedExt
+	if original.AllowedExtensions[0] == testChangedExt {
 		t.Error("Modifying clone should not affect original")
 	}
 }
@@ -331,8 +336,8 @@ func TestWithAllowedExtensions(t *testing.T) {
 	}
 
 	// Verify it's a copy
-	exts[0] = ".changed"
-	if cfg.AllowedExtensions[0] == ".changed" {
+	exts[0] = testChangedExt
+	if cfg.AllowedExtensions[0] == testChangedExt {
 		t.Error("WithAllowedExtensions should copy the slice")
 	}
 
@@ -353,8 +358,8 @@ func TestWithDeniedExtensions(t *testing.T) {
 	}
 
 	// Verify it's a copy
-	exts[0] = ".changed"
-	if cfg.DeniedExtensions[0] == ".changed" {
+	exts[0] = testChangedExt
+	if cfg.DeniedExtensions[0] == testChangedExt {
 		t.Error("WithDeniedExtensions should copy the slice")
 	}
 }

@@ -45,13 +45,13 @@ func setupSymlinkTest(t *testing.T) (string, func()) {
 
 	// Create files
 	safeFile := filepath.Join(safeDir, "file.txt")
-	if err := os.WriteFile(safeFile, []byte("safe content"), 0644); err != nil {
+	if err := os.WriteFile(safeFile, []byte("safe content"), 0644); err != nil { //nolint:gosec // G306: 0644 is appropriate for test files
 		cleanup()
 		t.Fatalf("Failed to create safe file: %v", err)
 	}
 
 	secretFile := filepath.Join(outsideDir, "secret.txt")
-	if err := os.WriteFile(secretFile, []byte("secret content"), 0644); err != nil {
+	if err := os.WriteFile(secretFile, []byte("secret content"), 0644); err != nil { //nolint:gosec // G306: 0644 is appropriate for test files
 		cleanup()
 		t.Fatalf("Failed to create secret file: %v", err)
 	}
@@ -84,7 +84,9 @@ func TestValidateSymlink(t *testing.T) {
 			setupLink: func() string {
 				linkPath := filepath.Join(jailDir, "link-to-file")
 				targetPath := filepath.Join(jailDir, "file.txt")
-				os.Symlink(targetPath, linkPath)
+				if err := os.Symlink(targetPath, linkPath); err != nil {
+					t.Fatalf("Failed to create symlink: %v", err)
+				}
 				return "link-to-file"
 			},
 			wantErr: false,
@@ -93,7 +95,9 @@ func TestValidateSymlink(t *testing.T) {
 			name: "relative symlink within jail",
 			setupLink: func() string {
 				linkPath := filepath.Join(jailDir, "relative-link")
-				os.Symlink("file.txt", linkPath)
+				if err := os.Symlink("file.txt", linkPath); err != nil {
+					t.Fatalf("Failed to create symlink: %v", err)
+				}
 				return "relative-link"
 			},
 			wantErr: false,
@@ -103,7 +107,9 @@ func TestValidateSymlink(t *testing.T) {
 			setupLink: func() string {
 				linkPath := filepath.Join(jailDir, "escape-link")
 				targetPath := filepath.Join(baseDir, "outside", "secret.txt")
-				os.Symlink(targetPath, linkPath)
+				if err := os.Symlink(targetPath, linkPath); err != nil {
+					t.Fatalf("Failed to create symlink: %v", err)
+				}
 				return "escape-link"
 			},
 			wantErr:     true,
@@ -113,7 +119,9 @@ func TestValidateSymlink(t *testing.T) {
 			name: "symlink escaping jail (relative)",
 			setupLink: func() string {
 				linkPath := filepath.Join(jailDir, "escape-relative")
-				os.Symlink("../outside/secret.txt", linkPath)
+				if err := os.Symlink("../outside/secret.txt", linkPath); err != nil {
+					t.Fatalf("Failed to create symlink: %v", err)
+				}
 				return "escape-relative"
 			},
 			wantErr:     true,
@@ -123,7 +131,9 @@ func TestValidateSymlink(t *testing.T) {
 			name: "symlink to parent directory escape",
 			setupLink: func() string {
 				linkPath := filepath.Join(jailDir, "parent-escape")
-				os.Symlink("..", linkPath)
+				if err := os.Symlink("..", linkPath); err != nil {
+					t.Fatalf("Failed to create symlink: %v", err)
+				}
 				return "parent-escape"
 			},
 			wantErr:     true,
@@ -176,7 +186,9 @@ func TestResolveSymlinkChain(t *testing.T) {
 			setupChain: func() string {
 				link1 := filepath.Join(jailDir, "chain1")
 				target := filepath.Join(jailDir, "file.txt")
-				os.Symlink(target, link1)
+				if err := os.Symlink(target, link1); err != nil {
+					t.Fatalf("Failed to create symlink: %v", err)
+				}
 				return "chain1"
 			},
 			maxDepth: 40,
@@ -191,9 +203,15 @@ func TestResolveSymlinkChain(t *testing.T) {
 				chain3b := filepath.Join(jailDir, "chain3b")
 				chain3a := filepath.Join(jailDir, "chain3a")
 
-				os.Symlink(target, chain3c)
-				os.Symlink(chain3c, chain3b)
-				os.Symlink(chain3b, chain3a)
+				if err := os.Symlink(target, chain3c); err != nil {
+					t.Fatalf("Failed to create symlink: %v", err)
+				}
+				if err := os.Symlink(chain3c, chain3b); err != nil {
+					t.Fatalf("Failed to create symlink: %v", err)
+				}
+				if err := os.Symlink(chain3b, chain3a); err != nil {
+					t.Fatalf("Failed to create symlink: %v", err)
+				}
 
 				return "chain3a"
 			},
@@ -204,7 +222,9 @@ func TestResolveSymlinkChain(t *testing.T) {
 			name: "circular symlink (direct)",
 			setupChain: func() string {
 				circular := filepath.Join(jailDir, "circular")
-				os.Symlink(circular, circular)
+				if err := os.Symlink(circular, circular); err != nil {
+					t.Fatalf("Failed to create symlink: %v", err)
+				}
 				return "circular"
 			},
 			maxDepth:    40,
@@ -217,8 +237,12 @@ func TestResolveSymlinkChain(t *testing.T) {
 				// Create: circA -> circB -> circA
 				circA := filepath.Join(jailDir, "circA")
 				circB := filepath.Join(jailDir, "circB")
-				os.Symlink(circB, circA)
-				os.Symlink(circA, circB)
+				if err := os.Symlink(circB, circA); err != nil {
+					t.Fatalf("Failed to create symlink: %v", err)
+				}
+				if err := os.Symlink(circA, circB); err != nil {
+					t.Fatalf("Failed to create symlink: %v", err)
+				}
 				return "circA"
 			},
 			maxDepth:    40,
@@ -232,7 +256,9 @@ func TestResolveSymlinkChain(t *testing.T) {
 				prev := filepath.Join(jailDir, "file.txt")
 				for i := 0; i < 6; i++ {
 					link := filepath.Join(jailDir, "deep-"+string(rune('a'+i)))
-					os.Symlink(prev, link)
+					if err := os.Symlink(prev, link); err != nil {
+						t.Fatalf("Failed to create symlink: %v", err)
+					}
 					prev = link
 				}
 				return "deep-e" // 5 hops deep
@@ -247,8 +273,12 @@ func TestResolveSymlinkChain(t *testing.T) {
 				// Create: escapeChain -> escapeMiddle -> ../outside/secret.txt
 				escapeMiddle := filepath.Join(jailDir, "escapeMiddle")
 				escapeChain := filepath.Join(jailDir, "escapeChain")
-				os.Symlink("../outside/secret.txt", escapeMiddle)
-				os.Symlink(escapeMiddle, escapeChain)
+				if err := os.Symlink("../outside/secret.txt", escapeMiddle); err != nil {
+					t.Fatalf("Failed to create symlink: %v", err)
+				}
+				if err := os.Symlink(escapeMiddle, escapeChain); err != nil {
+					t.Fatalf("Failed to create symlink: %v", err)
+				}
 				return "escapeChain"
 			},
 			maxDepth:    40,
@@ -297,7 +327,9 @@ func TestIsSymlink(t *testing.T) {
 	// Create a symlink for testing
 	linkPath := filepath.Join(jailDir, "test-link")
 	targetPath := filepath.Join(jailDir, "file.txt")
-	os.Symlink(targetPath, linkPath)
+	if err := os.Symlink(targetPath, linkPath); err != nil {
+		t.Fatalf("Failed to create symlink: %v", err)
+	}
 
 	tests := []struct {
 		name    string
@@ -354,8 +386,12 @@ func TestResolveSymlinkSafe(t *testing.T) {
 	// Create test symlinks
 	safeLink := filepath.Join(jailDir, "safe-link")
 	escapeLink := filepath.Join(jailDir, "escape-link")
-	os.Symlink("file.txt", safeLink)
-	os.Symlink("../outside/secret.txt", escapeLink)
+	if err := os.Symlink("file.txt", safeLink); err != nil {
+		t.Fatalf("Failed to create symlink: %v", err)
+	}
+	if err := os.Symlink("../outside/secret.txt", escapeLink); err != nil {
+		t.Fatalf("Failed to create symlink: %v", err)
+	}
 
 	tests := []struct {
 		name        string
@@ -417,11 +453,17 @@ func TestContainsSymlink(t *testing.T) {
 	// Create symlink directory
 	symlinkDir := filepath.Join(jailDir, "symlink-dir")
 	targetDir := filepath.Join(jailDir, "target-dir")
-	os.MkdirAll(targetDir, 0755)
-	os.Symlink(targetDir, symlinkDir)
+	if err := os.MkdirAll(targetDir, 0755); err != nil {
+		t.Fatalf("Failed to create target dir: %v", err)
+	}
+	if err := os.Symlink(targetDir, symlinkDir); err != nil {
+		t.Fatalf("Failed to create symlink: %v", err)
+	}
 
 	// Create file in symlink directory
-	os.WriteFile(filepath.Join(symlinkDir, "file-in-symlink.txt"), []byte("test"), 0644)
+	if err := os.WriteFile(filepath.Join(symlinkDir, "file-in-symlink.txt"), []byte("test"), 0644); err != nil { //nolint:gosec // G306: 0644 is appropriate for test files
+		t.Fatalf("Failed to create file: %v", err)
+	}
 
 	tests := []struct {
 		name    string
@@ -477,7 +519,9 @@ func TestValidateNoSymlinks(t *testing.T) {
 
 	// Create symlink
 	linkPath := filepath.Join(jailDir, "test-link")
-	os.Symlink("file.txt", linkPath)
+	if err := os.Symlink("file.txt", linkPath); err != nil {
+		t.Fatalf("Failed to create symlink: %v", err)
+	}
 
 	tests := []struct {
 		name    string
@@ -523,16 +567,24 @@ func TestGetSymlinkChainDepth(t *testing.T) {
 
 	// Depth 1: single symlink
 	depth1 := filepath.Join(jailDir, "depth1")
-	os.Symlink(regularFile, depth1)
+	if err := os.Symlink(regularFile, depth1); err != nil {
+		t.Fatalf("Failed to create symlink: %v", err)
+	}
 
 	// Depth 3: chain of 3
 	// Create chain: depth3a -> depth3b -> depth3c -> regularFile
 	depth3c := filepath.Join(jailDir, "depth3c")
 	depth3b := filepath.Join(jailDir, "depth3b")
 	depth3a := filepath.Join(jailDir, "depth3a")
-	os.Symlink(regularFile, depth3c)
-	os.Symlink(depth3c, depth3b)
-	os.Symlink(depth3b, depth3a)
+	if err := os.Symlink(regularFile, depth3c); err != nil {
+		t.Fatalf("Failed to create symlink: %v", err)
+	}
+	if err := os.Symlink(depth3c, depth3b); err != nil {
+		t.Fatalf("Failed to create symlink: %v", err)
+	}
+	if err := os.Symlink(depth3b, depth3a); err != nil {
+		t.Fatalf("Failed to create symlink: %v", err)
+	}
 
 	tests := []struct {
 		name     string
@@ -587,8 +639,12 @@ func TestInspectSymlink(t *testing.T) {
 	// Create test symlinks
 	safeLink := filepath.Join(jailDir, "inspect-safe")
 	escapeLink := filepath.Join(jailDir, "inspect-escape")
-	os.Symlink("file.txt", safeLink)
-	os.Symlink("../outside/secret.txt", escapeLink)
+	if err := os.Symlink("file.txt", safeLink); err != nil {
+		t.Fatalf("Failed to create symlink: %v", err)
+	}
+	if err := os.Symlink("../outside/secret.txt", escapeLink); err != nil {
+		t.Fatalf("Failed to create symlink: %v", err)
+	}
 
 	tests := []struct {
 		name           string
@@ -663,10 +719,14 @@ func BenchmarkValidateSymlink(b *testing.B) {
 
 	// Create test file and symlink
 	testFile := filepath.Join(baseDir, "test.txt")
-	os.WriteFile(testFile, []byte("test"), 0644)
+	if err := os.WriteFile(testFile, []byte("test"), 0644); err != nil { //nolint:gosec // G306: 0644 is appropriate for test files
+		b.Fatalf("Failed to create test file: %v", err)
+	}
 
 	linkPath := filepath.Join(baseDir, "link")
-	os.Symlink(testFile, linkPath)
+	if err := os.Symlink(testFile, linkPath); err != nil {
+		b.Fatalf("Failed to create symlink: %v", err)
+	}
 
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
@@ -683,12 +743,16 @@ func BenchmarkResolveSymlinkChain(b *testing.B) {
 
 	// Create chain of 5 symlinks
 	target := filepath.Join(baseDir, "target.txt")
-	os.WriteFile(target, []byte("test"), 0644)
+	if err := os.WriteFile(target, []byte("test"), 0644); err != nil { //nolint:gosec // G306: 0644 is appropriate for test files
+		b.Fatalf("Failed to create target file: %v", err)
+	}
 
 	prev := target
 	for i := 0; i < 5; i++ {
 		link := filepath.Join(baseDir, "link-"+string(rune('a'+i)))
-		os.Symlink(prev, link)
+		if err := os.Symlink(prev, link); err != nil {
+			b.Fatalf("Failed to create symlink: %v", err)
+		}
 		prev = link
 	}
 

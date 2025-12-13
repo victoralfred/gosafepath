@@ -41,6 +41,12 @@ linters:
           deny:
             - pkg: io/ioutil
               desc: io/ioutil is deprecated, use io or os instead
+        Main:
+          allow:
+            - pkg: github.com/voseghale/gowritter/safepath/audit
+            - pkg: github.com/voseghale/gowritter/safepath/config
+            - pkg: github.com/voseghale/gowritter/safepath/errors
+            - pkg: github.com/voseghale/gowritter/safepath/internal/pathutil
     dupl:
       threshold: 100
     exhaustive:

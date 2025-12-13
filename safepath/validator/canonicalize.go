@@ -266,11 +266,7 @@ func IsPathNormalized(path string) bool {
 
 	// Check for redundant separators
 	normalized := NormalizeSeparators(path)
-	if strings.Contains(normalized, string(filepath.Separator)+string(filepath.Separator)) {
-		return false
-	}
-
-	return true
+	return !strings.Contains(normalized, string(filepath.Separator)+string(filepath.Separator))
 }
 
 // GetCanonicalBase ensures the base directory is in canonical form.

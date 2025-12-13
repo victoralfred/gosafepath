@@ -444,6 +444,9 @@ func InspectSymlink(baseDir, path string, maxDepth int) (*SymlinkInfo, error) {
 
 // String returns a human-readable representation of SymlinkInfo.
 func (si *SymlinkInfo) String() string {
+	if si == nil {
+		return "<nil>"
+	}
 	if si.Depth == 0 {
 		return fmt.Sprintf("Not a symlink: %s", si.Path)
 	}
