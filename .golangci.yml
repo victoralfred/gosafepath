@@ -1,174 +1,150 @@
-# golangci-lint configuration for production Go code
-# https://golangci-lint.run/usage/configuration/
-
+version: "2"
 run:
-  timeout: 5m
-  tests: true
   modules-download-mode: readonly
-
+  tests: true
 output:
-  format: colored-line-number
-  print-issued-lines: true
-  print-linter-name: true
-
+  formats:
+    text:
+      path: stdout
+      print-linter-name: true
+      print-issued-lines: true
 linters:
   enable:
-    # Default linters
-    - errcheck      # Check for unchecked errors
-    - gosimple      # Simplify code
-    - govet         # Vet examines Go source code
-    - ineffassign   # Detect ineffectual assignments
-    - staticcheck   # Static analysis checks
-    - typecheck     # Type checks
-    - unused        # Check for unused code
-
-    # Additional recommended linters
-    - gofmt         # Check code formatting
-    - goimports     # Check import formatting
-    - misspell      # Find misspelled words
-    - revive        # Fast, configurable, extensible linter
-    - gosec         # Security checker
-    - gocritic      # Opinionated Go code checker
-    - gocyclo       # Cyclomatic complexity
-    - dupl          # Code clone detection
-    - godot         # Check comments end in period
-    - bodyclose     # Check HTTP response bodies are closed
-    - noctx         # HTTP requests should use context
-    - rowserrcheck  # SQL rows.Err check
-    - sqlclosecheck # SQL rows/statements closed
-    - unconvert     # Remove unnecessary type conversions
-    - unparam       # Find unused function parameters
-    - whitespace    # Detect leading/trailing whitespace
-    - prealloc      # Find slice declarations that could be preallocated
-    - predeclared   # Find code that shadows predeclared identifiers
-    - exportloopref # Check for pointers to loop variables
-    - goconst       # Find repeated strings that could be constants
-    - gomodguard    # Check for blocked dependencies
-    - errname       # Check error naming conventions
-    - errorlint     # Find error wrapping issues
-    - exhaustive    # Check exhaustiveness of enum switches
-
-linters-settings:
-  errcheck:
-    check-type-assertions: true
-    check-blank: true
-
-  govet:
-    check-shadowing: true
-    enable-all: true
-
-  gofmt:
-    simplify: true
-
-  goimports:
-    local-prefixes: github.com/voseghale/gowritter
-
-  misspell:
-    locale: US
-
-  revive:
-    confidence: 0.8
+    - bodyclose
+    - depguard
+    - dupl
+    - errname
+    - errorlint
+    - exhaustive
+    - goconst
+    - gocritic
+    - gocyclo
+    - godot
+    - gosec
+    - misspell
+    - noctx
+    - prealloc
+    - predeclared
+    - revive
+    - rowserrcheck
+    - sqlclosecheck
+    - unconvert
+    - unparam
+    - whitespace
+  settings:
+    depguard:
+      rules:
+        main:
+          deny:
+            - pkg: io/ioutil
+              desc: io/ioutil is deprecated, use io or os instead
+    dupl:
+      threshold: 100
+    errcheck:
+      check-type-assertions: true
+      check-blank: true
+    errorlint:
+      errorf: true
+      asserts: true
+      comparison: true
+    exhaustive:
+      default-signifies-exhaustive: false
+    goconst:
+      min-len: 3
+      min-occurrences: 3
+    gocritic:
+      disabled-checks:
+        - whyNoLint
+      enabled-tags:
+        - diagnostic
+        - style
+        - performance
+        - experimental
+        - opinionated
+    gocyclo:
+      min-complexity: 15
+    gosec:
+      excludes:
+        - G104
+      severity: medium
+      confidence: medium
+      config:
+        G306: "0644"
+    govet:
+      enable-all: true
+    misspell:
+      locale: US
+    revive:
+      confidence: 0.8
+      rules:
+        - name: blank-imports
+        - name: context-as-argument
+        - name: context-keys-type
+        - name: dot-imports
+        - name: error-return
+        - name: error-strings
+        - name: error-naming
+        - name: exported
+        - name: if-return
+        - name: increment-decrement
+        - name: var-naming
+        - name: var-declaration
+        - name: package-comments
+        - name: range
+        - name: receiver-naming
+        - name: time-naming
+        - name: unexported-return
+        - name: indent-error-flow
+        - name: errorf
+        - name: empty-block
+        - name: superfluous-else
+        - name: unused-parameter
+        - name: unreachable-code
+        - name: redefines-builtin-id
+  exclusions:
+    generated: lax
     rules:
-      - name: blank-imports
-      - name: context-as-argument
-      - name: context-keys-type
-      - name: dot-imports
-      - name: error-return
-      - name: error-strings
-      - name: error-naming
-      - name: exported
-      - name: if-return
-      - name: increment-decrement
-      - name: var-naming
-      - name: var-declaration
-      - name: package-comments
-      - name: range
-      - name: receiver-naming
-      - name: time-naming
-      - name: unexported-return
-      - name: indent-error-flow
-      - name: errorf
-      - name: empty-block
-      - name: superfluous-else
-      - name: unused-parameter
-      - name: unreachable-code
-      - name: redefines-builtin-id
-
-  gosec:
-    severity: medium
-    confidence: medium
-    excludes:
-      - G104  # Errors unhandled (covered by errcheck)
-    config:
-      G306: "0644"  # File permissions
-
-  gocritic:
-    enabled-tags:
-      - diagnostic
-      - style
-      - performance
-      - experimental
-      - opinionated
-    disabled-checks:
-      - whyNoLint  # We use //nolint comments
-
-  gocyclo:
-    min-complexity: 15
-
-  dupl:
-    threshold: 100
-
-  goconst:
-    min-len: 3
-    min-occurrences: 3
-
-  depguard:
-    rules:
-      main:
-        deny:
-          - pkg: "io/ioutil"
-            desc: "io/ioutil is deprecated, use io or os instead"
-
-  errorlint:
-    errorf: true
-    asserts: true
-    comparison: true
-
-  exhaustive:
-    default-signifies-exhaustive: false
-
+      - linters:
+          - dupl
+          - errcheck
+          - goconst
+          - gocyclo
+          - gosec
+        path: _test\.go
+      - linters:
+          - unparam
+        text: is unused
+      - linters:
+          - lll
+        source: '^//go:generate '
+      - path: (.+)\.go$
+        text: G204
+    paths:
+      - third_party$
+      - builtin$
+      - examples$
 issues:
-  exclude-use-default: false
   max-issues-per-linter: 0
   max-same-issues: 0
-
-  exclude-rules:
-    # Exclude some linters from running on tests
-    - path: _test\.go
-      linters:
-        - gocyclo
-        - errcheck
-        - dupl
-        - gosec
-        - goconst
-
-    # Exclude unused parameters in interface implementations
-    - text: "is unused"
-      linters:
-        - unparam
-
-    # Ignore long lines in go:generate
-    - source: "^//go:generate "
-      linters:
-        - lll
-
-  # Show all issues from a linter
-  exclude:
-    - "G204"  # Subprocess launched with variable (needed for testing)
-
 severity:
-  default-severity: error
+  default: error
   rules:
     - linters:
         - gosec
       severity: warning
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  settings:
+    gofmt:
+      simplify: true
+    goimports:
+      local-prefixes:
+        - github.com/voseghale/gowritter
+  exclusions:
+    generated: lax
+    paths:
+      - third_party$
+      - builtin$
+      - examples$
