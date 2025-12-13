@@ -6,6 +6,7 @@
 [![CI](https://github.com/victoralfred/gosafepath/actions/workflows/ci.yml/badge.svg)](https://github.com/victoralfred/gosafepath/actions/workflows/ci.yml)
 [![CI](https://github.com/victoralfred/gosafepath/actions/workflows/ci.yml/badge.svg)](https://github.com/victoralfred/gosafepath/actions/workflows/ci.yml)
 [![CI](https://github.com/victoralfred/gosafepath/actions/workflows/ci.yml/badge.svg)](https://github.com/victoralfred/gosafepath/actions/workflows/ci.yml)
+
 **SafePath** is a production-ready Go library that prevents CWE-22 path traversal vulnerabilities through comprehensive path validation and security controls. It provides a secure wrapper around all `os` and `filepath` operations with a jail/chroot security model.
 
 ## 🎯 Key Features
