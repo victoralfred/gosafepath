@@ -14,52 +14,9 @@ import (
 //
 // The path is validated before removal, and the access is audited.
 func Remove(v *validator.Validator, aud audit.Auditor, path string) error {
-	// Validate path
-	canonicalPath, err := v.ValidatePath(path)
-	if err != nil {
-		// Log failed access
-		if aud != nil {
-			aud.LogAccess(&audit.AccessEvent{
-				Timestamp:    time.Now(),
-				Operation:    "Remove",
-				Path:         path,
-				ResolvedPath: "",
-				Success:      false,
-				Error:        err.Error(),
-			})
-		}
-		return sperrors.NewPathError("Remove", path, err)
-	}
-
-	// Log access attempt
-	if aud != nil {
-		aud.LogAccess(&audit.AccessEvent{
-			Timestamp:    time.Now(),
-			Operation:    "Remove",
-			Path:         path,
-			ResolvedPath: canonicalPath,
-			Success:      true,
-		})
-	}
-
-	// Remove file or directory
-	err = os.Remove(canonicalPath)
-	if err != nil {
-		// Log error
-		if aud != nil {
-			aud.LogError(&audit.ErrorEvent{
-				Timestamp:   time.Now(),
-				Operation:   "Remove",
-				Path:        canonicalPath,
-				Error:       err.Error(),
-				ErrorType:   "IOError",
-				Recoverable: false,
-			})
-		}
-		return sperrors.NewPathError("Remove", path, err)
-	}
-
-	return nil
+	return validateAndAuditWithErrorHandler(v, aud, "Remove", path, func(canonicalPath string) error {
+		return os.Remove(canonicalPath)
+	})
 }
 
 // RemoveAll removes path and any children it contains.
@@ -68,52 +25,9 @@ func Remove(v *validator.Validator, aud audit.Auditor, path string) error {
 //
 // The path is validated before removal, and the access is audited.
 func RemoveAll(v *validator.Validator, aud audit.Auditor, path string) error {
-	// Validate path
-	canonicalPath, err := v.ValidatePath(path)
-	if err != nil {
-		// Log failed access
-		if aud != nil {
-			aud.LogAccess(&audit.AccessEvent{
-				Timestamp:    time.Now(),
-				Operation:    "RemoveAll",
-				Path:         path,
-				ResolvedPath: "",
-				Success:      false,
-				Error:        err.Error(),
-			})
-		}
-		return sperrors.NewPathError("RemoveAll", path, err)
-	}
-
-	// Log access attempt
-	if aud != nil {
-		aud.LogAccess(&audit.AccessEvent{
-			Timestamp:    time.Now(),
-			Operation:    "RemoveAll",
-			Path:         path,
-			ResolvedPath: canonicalPath,
-			Success:      true,
-		})
-	}
-
-	// Remove path and children
-	err = os.RemoveAll(canonicalPath)
-	if err != nil {
-		// Log error
-		if aud != nil {
-			aud.LogError(&audit.ErrorEvent{
-				Timestamp:   time.Now(),
-				Operation:   "RemoveAll",
-				Path:        canonicalPath,
-				Error:       err.Error(),
-				ErrorType:   "IOError",
-				Recoverable: false,
-			})
-		}
-		return sperrors.NewPathError("RemoveAll", path, err)
-	}
-
-	return nil
+	return validateAndAuditWithErrorHandler(v, aud, "RemoveAll", path, func(canonicalPath string) error {
+		return os.RemoveAll(canonicalPath)
+	})
 }
 
 // Rename renames (moves) oldPath to newPath.
@@ -123,40 +37,18 @@ func RemoveAll(v *validator.Validator, aud audit.Auditor, path string) error {
 // The operation is audited for both paths.
 func Rename(v *validator.Validator, aud audit.Auditor, oldPath, newPath string) error {
 	// Validate old path
-	canonicalOldPath, err := v.ValidatePath(oldPath)
+	canonicalOldPath, err := validateAndAudit(v, aud, "Rename", oldPath)
 	if err != nil {
-		// Log failed access
-		if aud != nil {
-			aud.LogAccess(&audit.AccessEvent{
-				Timestamp:    time.Now(),
-				Operation:    "Rename",
-				Path:         oldPath,
-				ResolvedPath: "",
-				Success:      false,
-				Error:        err.Error(),
-			})
-		}
-		return sperrors.NewPathError("Rename", oldPath, err)
+		return err
 	}
 
 	// Validate new path
-	canonicalNewPath, err := v.ValidatePath(newPath)
+	canonicalNewPath, err := validateAndAudit(v, aud, "Rename", newPath)
 	if err != nil {
-		// Log failed access
-		if aud != nil {
-			aud.LogAccess(&audit.AccessEvent{
-				Timestamp:    time.Now(),
-				Operation:    "Rename",
-				Path:         newPath,
-				ResolvedPath: "",
-				Success:      false,
-				Error:        err.Error(),
-			})
-		}
-		return sperrors.NewPathError("Rename", newPath, err)
+		return err
 	}
 
-	// Log access attempt for both paths
+	// Log access attempt for both paths (combined)
 	if aud != nil {
 		aud.LogAccess(&audit.AccessEvent{
 			Timestamp:    time.Now(),
@@ -170,17 +62,7 @@ func Rename(v *validator.Validator, aud audit.Auditor, oldPath, newPath string) 
 	// Rename file or directory
 	err = os.Rename(canonicalOldPath, canonicalNewPath)
 	if err != nil {
-		// Log error
-		if aud != nil {
-			aud.LogError(&audit.ErrorEvent{
-				Timestamp:   time.Now(),
-				Operation:   "Rename",
-				Path:        canonicalOldPath + " -> " + canonicalNewPath,
-				Error:       err.Error(),
-				ErrorType:   "IOError",
-				Recoverable: false,
-			})
-		}
+		logError(aud, "Rename", canonicalOldPath+" -> "+canonicalNewPath, oldPath, err.Error())
 		return sperrors.NewPathError("Rename", oldPath, err)
 	}
 
@@ -191,52 +73,9 @@ func Rename(v *validator.Validator, aud audit.Auditor, oldPath, newPath string) 
 //
 // The path is validated before changing permissions, and the access is audited.
 func Chmod(v *validator.Validator, aud audit.Auditor, path string, mode os.FileMode) error {
-	// Validate path
-	canonicalPath, err := v.ValidatePath(path)
-	if err != nil {
-		// Log failed access
-		if aud != nil {
-			aud.LogAccess(&audit.AccessEvent{
-				Timestamp:    time.Now(),
-				Operation:    "Chmod",
-				Path:         path,
-				ResolvedPath: "",
-				Success:      false,
-				Error:        err.Error(),
-			})
-		}
-		return sperrors.NewPathError("Chmod", path, err)
-	}
-
-	// Log access attempt
-	if aud != nil {
-		aud.LogAccess(&audit.AccessEvent{
-			Timestamp:    time.Now(),
-			Operation:    "Chmod",
-			Path:         path,
-			ResolvedPath: canonicalPath,
-			Success:      true,
-		})
-	}
-
-	// Change permissions
-	err = os.Chmod(canonicalPath, mode)
-	if err != nil {
-		// Log error
-		if aud != nil {
-			aud.LogError(&audit.ErrorEvent{
-				Timestamp:   time.Now(),
-				Operation:   "Chmod",
-				Path:        canonicalPath,
-				Error:       err.Error(),
-				ErrorType:   "IOError",
-				Recoverable: false,
-			})
-		}
-		return sperrors.NewPathError("Chmod", path, err)
-	}
-
-	return nil
+	return validateAndAuditWithErrorHandler(v, aud, "Chmod", path, func(canonicalPath string) error {
+		return os.Chmod(canonicalPath, mode)
+	})
 }
 
 // Chown changes the numeric uid and gid of the named file.
@@ -245,52 +84,9 @@ func Chmod(v *validator.Validator, aud audit.Auditor, path string, mode os.FileM
 // The path is validated before changing ownership, and the access is audited.
 // On Windows, this function always returns an error.
 func Chown(v *validator.Validator, aud audit.Auditor, path string, uid, gid int) error {
-	// Validate path
-	canonicalPath, err := v.ValidatePath(path)
-	if err != nil {
-		// Log failed access
-		if aud != nil {
-			aud.LogAccess(&audit.AccessEvent{
-				Timestamp:    time.Now(),
-				Operation:    "Chown",
-				Path:         path,
-				ResolvedPath: "",
-				Success:      false,
-				Error:        err.Error(),
-			})
-		}
-		return sperrors.NewPathError("Chown", path, err)
-	}
-
-	// Log access attempt
-	if aud != nil {
-		aud.LogAccess(&audit.AccessEvent{
-			Timestamp:    time.Now(),
-			Operation:    "Chown",
-			Path:         path,
-			ResolvedPath: canonicalPath,
-			Success:      true,
-		})
-	}
-
-	// Change ownership
-	err = os.Chown(canonicalPath, uid, gid)
-	if err != nil {
-		// Log error
-		if aud != nil {
-			aud.LogError(&audit.ErrorEvent{
-				Timestamp:   time.Now(),
-				Operation:   "Chown",
-				Path:        canonicalPath,
-				Error:       err.Error(),
-				ErrorType:   "IOError",
-				Recoverable: false,
-			})
-		}
-		return sperrors.NewPathError("Chown", path, err)
-	}
-
-	return nil
+	return validateAndAuditWithErrorHandler(v, aud, "Chown", path, func(canonicalPath string) error {
+		return os.Chown(canonicalPath, uid, gid)
+	})
 }
 
 // Truncate changes the size of the named file.
@@ -298,50 +94,7 @@ func Chown(v *validator.Validator, aud audit.Auditor, path string, uid, gid int)
 //
 // The path is validated before truncating, and the access is audited.
 func Truncate(v *validator.Validator, aud audit.Auditor, path string, size int64) error {
-	// Validate path
-	canonicalPath, err := v.ValidatePath(path)
-	if err != nil {
-		// Log failed access
-		if aud != nil {
-			aud.LogAccess(&audit.AccessEvent{
-				Timestamp:    time.Now(),
-				Operation:    "Truncate",
-				Path:         path,
-				ResolvedPath: "",
-				Success:      false,
-				Error:        err.Error(),
-			})
-		}
-		return sperrors.NewPathError("Truncate", path, err)
-	}
-
-	// Log access attempt
-	if aud != nil {
-		aud.LogAccess(&audit.AccessEvent{
-			Timestamp:    time.Now(),
-			Operation:    "Truncate",
-			Path:         path,
-			ResolvedPath: canonicalPath,
-			Success:      true,
-		})
-	}
-
-	// Truncate file
-	err = os.Truncate(canonicalPath, size)
-	if err != nil {
-		// Log error
-		if aud != nil {
-			aud.LogError(&audit.ErrorEvent{
-				Timestamp:   time.Now(),
-				Operation:   "Truncate",
-				Path:        canonicalPath,
-				Error:       err.Error(),
-				ErrorType:   "IOError",
-				Recoverable: false,
-			})
-		}
-		return sperrors.NewPathError("Truncate", path, err)
-	}
-
-	return nil
+	return validateAndAuditWithErrorHandler(v, aud, "Truncate", path, func(canonicalPath string) error {
+		return os.Truncate(canonicalPath, size)
+	})
 }

@@ -4,7 +4,6 @@ package fileops
 
 import (
 	"os"
-	"time"
 
 	"github.com/victoralfred/gowritter/safepath/audit"
 	sperrors "github.com/victoralfred/gowritter/safepath/errors"
@@ -35,49 +34,16 @@ func Open(v *validator.Validator, aud audit.Auditor, path string) (*os.File, err
 //
 //	f, err := OpenFile(v, aud, "data.txt", os.O_RDWR|os.O_CREATE, 0644)
 func OpenFile(v *validator.Validator, aud audit.Auditor, path string, flag int, perm os.FileMode) (*os.File, error) {
-	// Validate path
-	canonicalPath, err := v.ValidatePath(path)
+	canonicalPath, err := validateAndAudit(v, aud, "OpenFile", path)
 	if err != nil {
-		// Log failed access
-		if aud != nil {
-			aud.LogAccess(&audit.AccessEvent{
-				Timestamp:    time.Now(),
-				Operation:    "OpenFile",
-				Path:         path,
-				ResolvedPath: "",
-				Success:      false,
-				Error:        err.Error(),
-			})
-		}
-		return nil, sperrors.NewPathError("OpenFile", path, err)
-	}
-
-	// Log access attempt
-	if aud != nil {
-		aud.LogAccess(&audit.AccessEvent{
-			Timestamp:    time.Now(),
-			Operation:    "OpenFile",
-			Path:         path,
-			ResolvedPath: canonicalPath,
-			Success:      true,
-		})
+		return nil, err
 	}
 
 	// Open the file
 	// #nosec G304 -- canonicalPath is validated by validator.ValidatePath() to prevent path traversal
 	file, err := os.OpenFile(canonicalPath, flag, perm)
 	if err != nil {
-		// Log error
-		if aud != nil {
-			aud.LogError(&audit.ErrorEvent{
-				Timestamp:   time.Now(),
-				Operation:   "OpenFile",
-				Path:        canonicalPath,
-				Error:       err.Error(),
-				ErrorType:   "IOError",
-				Recoverable: false,
-			})
-		}
+		logError(aud, "OpenFile", canonicalPath, path, err.Error())
 		return nil, sperrors.NewPathError("OpenFile", path, err)
 	}
 
@@ -90,49 +56,16 @@ func OpenFile(v *validator.Validator, aud audit.Auditor, path string, flag int, 
 // This is a convenience wrapper around os.ReadFile that adds validation and auditing.
 // For large files, consider using Open() and reading in chunks.
 func ReadFile(v *validator.Validator, aud audit.Auditor, path string) ([]byte, error) {
-	// Validate path
-	canonicalPath, err := v.ValidatePath(path)
+	canonicalPath, err := validateAndAudit(v, aud, "ReadFile", path)
 	if err != nil {
-		// Log failed access
-		if aud != nil {
-			aud.LogAccess(&audit.AccessEvent{
-				Timestamp:    time.Now(),
-				Operation:    "ReadFile",
-				Path:         path,
-				ResolvedPath: "",
-				Success:      false,
-				Error:        err.Error(),
-			})
-		}
-		return nil, sperrors.NewPathError("ReadFile", path, err)
-	}
-
-	// Log access attempt
-	if aud != nil {
-		aud.LogAccess(&audit.AccessEvent{
-			Timestamp:    time.Now(),
-			Operation:    "ReadFile",
-			Path:         path,
-			ResolvedPath: canonicalPath,
-			Success:      true,
-		})
+		return nil, err
 	}
 
 	// Read the file
 	// #nosec G304 -- canonicalPath is validated by validator.ValidatePath() to prevent path traversal
 	data, err := os.ReadFile(canonicalPath)
 	if err != nil {
-		// Log error
-		if aud != nil {
-			aud.LogError(&audit.ErrorEvent{
-				Timestamp:   time.Now(),
-				Operation:   "ReadFile",
-				Path:        canonicalPath,
-				Error:       err.Error(),
-				ErrorType:   "IOError",
-				Recoverable: false,
-			})
-		}
+		logError(aud, "ReadFile", canonicalPath, path, err.Error())
 		return nil, sperrors.NewPathError("ReadFile", path, err)
 	}
 
@@ -145,48 +78,15 @@ func ReadFile(v *validator.Validator, aud audit.Auditor, path string) ([]byte, e
 // Returns a slice of os.DirEntry sorted by filename.
 // This is a wrapper around os.ReadDir that adds validation and auditing.
 func ReadDir(v *validator.Validator, aud audit.Auditor, path string) ([]os.DirEntry, error) {
-	// Validate path
-	canonicalPath, err := v.ValidatePath(path)
+	canonicalPath, err := validateAndAudit(v, aud, "ReadDir", path)
 	if err != nil {
-		// Log failed access
-		if aud != nil {
-			aud.LogAccess(&audit.AccessEvent{
-				Timestamp:    time.Now(),
-				Operation:    "ReadDir",
-				Path:         path,
-				ResolvedPath: "",
-				Success:      false,
-				Error:        err.Error(),
-			})
-		}
-		return nil, sperrors.NewPathError("ReadDir", path, err)
-	}
-
-	// Log access attempt
-	if aud != nil {
-		aud.LogAccess(&audit.AccessEvent{
-			Timestamp:    time.Now(),
-			Operation:    "ReadDir",
-			Path:         path,
-			ResolvedPath: canonicalPath,
-			Success:      true,
-		})
+		return nil, err
 	}
 
 	// Read directory
 	entries, err := os.ReadDir(canonicalPath)
 	if err != nil {
-		// Log error
-		if aud != nil {
-			aud.LogError(&audit.ErrorEvent{
-				Timestamp:   time.Now(),
-				Operation:   "ReadDir",
-				Path:        canonicalPath,
-				Error:       err.Error(),
-				ErrorType:   "IOError",
-				Recoverable: false,
-			})
-		}
+		logError(aud, "ReadDir", canonicalPath, path, err.Error())
 		return nil, sperrors.NewPathError("ReadDir", path, err)
 	}
 

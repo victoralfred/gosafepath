@@ -2,7 +2,6 @@ package fileops
 
 import (
 	"os"
-	"time"
 
 	"github.com/victoralfred/gowritter/safepath/audit"
 	sperrors "github.com/victoralfred/gowritter/safepath/errors"
@@ -14,48 +13,15 @@ import (
 //
 // The path is validated before stat, and the access is audited.
 func Stat(v *validator.Validator, aud audit.Auditor, path string) (os.FileInfo, error) {
-	// Validate path
-	canonicalPath, err := v.ValidatePath(path)
+	canonicalPath, err := validateAndAudit(v, aud, "Stat", path)
 	if err != nil {
-		// Log failed access
-		if aud != nil {
-			aud.LogAccess(&audit.AccessEvent{
-				Timestamp:    time.Now(),
-				Operation:    "Stat",
-				Path:         path,
-				ResolvedPath: "",
-				Success:      false,
-				Error:        err.Error(),
-			})
-		}
-		return nil, sperrors.NewPathError("Stat", path, err)
-	}
-
-	// Log access attempt
-	if aud != nil {
-		aud.LogAccess(&audit.AccessEvent{
-			Timestamp:    time.Now(),
-			Operation:    "Stat",
-			Path:         path,
-			ResolvedPath: canonicalPath,
-			Success:      true,
-		})
+		return nil, err
 	}
 
 	// Get file info
 	info, err := os.Stat(canonicalPath)
 	if err != nil {
-		// Log error
-		if aud != nil {
-			aud.LogError(&audit.ErrorEvent{
-				Timestamp:   time.Now(),
-				Operation:   "Stat",
-				Path:        canonicalPath,
-				Error:       err.Error(),
-				ErrorType:   "IOError",
-				Recoverable: false,
-			})
-		}
+		logError(aud, "Stat", canonicalPath, path, err.Error())
 		return nil, sperrors.NewPathError("Stat", path, err)
 	}
 
@@ -67,48 +33,15 @@ func Stat(v *validator.Validator, aud audit.Auditor, path string) (os.FileInfo, 
 //
 // The path is validated before lstat, and the access is audited.
 func Lstat(v *validator.Validator, aud audit.Auditor, path string) (os.FileInfo, error) {
-	// Validate path
-	canonicalPath, err := v.ValidatePath(path)
+	canonicalPath, err := validateAndAudit(v, aud, "Lstat", path)
 	if err != nil {
-		// Log failed access
-		if aud != nil {
-			aud.LogAccess(&audit.AccessEvent{
-				Timestamp:    time.Now(),
-				Operation:    "Lstat",
-				Path:         path,
-				ResolvedPath: "",
-				Success:      false,
-				Error:        err.Error(),
-			})
-		}
-		return nil, sperrors.NewPathError("Lstat", path, err)
-	}
-
-	// Log access attempt
-	if aud != nil {
-		aud.LogAccess(&audit.AccessEvent{
-			Timestamp:    time.Now(),
-			Operation:    "Lstat",
-			Path:         path,
-			ResolvedPath: canonicalPath,
-			Success:      true,
-		})
+		return nil, err
 	}
 
 	// Get file info (without following symlinks)
 	info, err := os.Lstat(canonicalPath)
 	if err != nil {
-		// Log error
-		if aud != nil {
-			aud.LogError(&audit.ErrorEvent{
-				Timestamp:   time.Now(),
-				Operation:   "Lstat",
-				Path:        canonicalPath,
-				Error:       err.Error(),
-				ErrorType:   "IOError",
-				Recoverable: false,
-			})
-		}
+		logError(aud, "Lstat", canonicalPath, path, err.Error())
 		return nil, sperrors.NewPathError("Lstat", path, err)
 	}
 
@@ -121,32 +54,9 @@ func Lstat(v *validator.Validator, aud audit.Auditor, path string) (os.FileInfo,
 // The path is validated before checking, and the access is audited.
 // This is a convenience function that wraps Stat and checks for os.ErrNotExist.
 func Exists(v *validator.Validator, aud audit.Auditor, path string) (bool, error) {
-	// Validate path
-	canonicalPath, err := v.ValidatePath(path)
+	canonicalPath, err := validateAndAudit(v, aud, "Exists", path)
 	if err != nil {
-		// Log failed access
-		if aud != nil {
-			aud.LogAccess(&audit.AccessEvent{
-				Timestamp:    time.Now(),
-				Operation:    "Exists",
-				Path:         path,
-				ResolvedPath: "",
-				Success:      false,
-				Error:        err.Error(),
-			})
-		}
-		return false, sperrors.NewPathError("Exists", path, err)
-	}
-
-	// Log access attempt
-	if aud != nil {
-		aud.LogAccess(&audit.AccessEvent{
-			Timestamp:    time.Now(),
-			Operation:    "Exists",
-			Path:         path,
-			ResolvedPath: canonicalPath,
-			Success:      true,
-		})
+		return false, err
 	}
 
 	// Check if file exists
@@ -156,16 +66,7 @@ func Exists(v *validator.Validator, aud audit.Auditor, path string) (bool, error
 			return false, nil
 		}
 		// Log error for other errors
-		if aud != nil {
-			aud.LogError(&audit.ErrorEvent{
-				Timestamp:   time.Now(),
-				Operation:   "Exists",
-				Path:        canonicalPath,
-				Error:       err.Error(),
-				ErrorType:   "IOError",
-				Recoverable: false,
-			})
-		}
+		logError(aud, "Exists", canonicalPath, path, err.Error())
 		return false, sperrors.NewPathError("Exists", path, err)
 	}
 

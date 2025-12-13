@@ -4,7 +4,6 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-	"time"
 
 	"github.com/victoralfred/gowritter/safepath/audit"
 	sperrors "github.com/victoralfred/gowritter/safepath/errors"
@@ -16,52 +15,9 @@ import (
 //
 // The path is validated before creation, and the access is audited.
 func Mkdir(v *validator.Validator, aud audit.Auditor, path string, perm os.FileMode) error {
-	// Validate path
-	canonicalPath, err := v.ValidatePath(path)
-	if err != nil {
-		// Log failed access
-		if aud != nil {
-			aud.LogAccess(&audit.AccessEvent{
-				Timestamp:    time.Now(),
-				Operation:    "Mkdir",
-				Path:         path,
-				ResolvedPath: "",
-				Success:      false,
-				Error:        err.Error(),
-			})
-		}
-		return sperrors.NewPathError("Mkdir", path, err)
-	}
-
-	// Log access attempt
-	if aud != nil {
-		aud.LogAccess(&audit.AccessEvent{
-			Timestamp:    time.Now(),
-			Operation:    "Mkdir",
-			Path:         path,
-			ResolvedPath: canonicalPath,
-			Success:      true,
-		})
-	}
-
-	// Create directory
-	err = os.Mkdir(canonicalPath, perm)
-	if err != nil {
-		// Log error
-		if aud != nil {
-			aud.LogError(&audit.ErrorEvent{
-				Timestamp:   time.Now(),
-				Operation:   "Mkdir",
-				Path:        canonicalPath,
-				Error:       err.Error(),
-				ErrorType:   "IOError",
-				Recoverable: false,
-			})
-		}
-		return sperrors.NewPathError("Mkdir", path, err)
-	}
-
-	return nil
+	return validateAndAuditWithErrorHandler(v, aud, "Mkdir", path, func(canonicalPath string) error {
+		return os.Mkdir(canonicalPath, perm)
+	})
 }
 
 // MkdirAll creates a directory and all necessary parent directories.
@@ -69,52 +25,9 @@ func Mkdir(v *validator.Validator, aud audit.Auditor, path string, perm os.FileM
 //
 // The path is validated before creation, and the access is audited.
 func MkdirAll(v *validator.Validator, aud audit.Auditor, path string, perm os.FileMode) error {
-	// Validate path
-	canonicalPath, err := v.ValidatePath(path)
-	if err != nil {
-		// Log failed access
-		if aud != nil {
-			aud.LogAccess(&audit.AccessEvent{
-				Timestamp:    time.Now(),
-				Operation:    "MkdirAll",
-				Path:         path,
-				ResolvedPath: "",
-				Success:      false,
-				Error:        err.Error(),
-			})
-		}
-		return sperrors.NewPathError("MkdirAll", path, err)
-	}
-
-	// Log access attempt
-	if aud != nil {
-		aud.LogAccess(&audit.AccessEvent{
-			Timestamp:    time.Now(),
-			Operation:    "MkdirAll",
-			Path:         path,
-			ResolvedPath: canonicalPath,
-			Success:      true,
-		})
-	}
-
-	// Create directory and parents
-	err = os.MkdirAll(canonicalPath, perm)
-	if err != nil {
-		// Log error
-		if aud != nil {
-			aud.LogError(&audit.ErrorEvent{
-				Timestamp:   time.Now(),
-				Operation:   "MkdirAll",
-				Path:        canonicalPath,
-				Error:       err.Error(),
-				ErrorType:   "IOError",
-				Recoverable: false,
-			})
-		}
-		return sperrors.NewPathError("MkdirAll", path, err)
-	}
-
-	return nil
+	return validateAndAuditWithErrorHandler(v, aud, "MkdirAll", path, func(canonicalPath string) error {
+		return os.MkdirAll(canonicalPath, perm)
+	})
 }
 
 // Glob returns the names of all files matching pattern within the base directory.
@@ -129,48 +42,15 @@ func MkdirAll(v *validator.Validator, aud audit.Auditor, path string, perm os.Fi
 //
 //	matches, err := Glob(v, aud, "*.txt")
 func Glob(v *validator.Validator, aud audit.Auditor, pattern string) ([]string, error) {
-	// Validate pattern path
-	canonicalPattern, err := v.ValidatePath(pattern)
+	canonicalPattern, err := validateAndAudit(v, aud, "Glob", pattern)
 	if err != nil {
-		// Log failed access
-		if aud != nil {
-			aud.LogAccess(&audit.AccessEvent{
-				Timestamp:    time.Now(),
-				Operation:    "Glob",
-				Path:         pattern,
-				ResolvedPath: "",
-				Success:      false,
-				Error:        err.Error(),
-			})
-		}
-		return nil, sperrors.NewPathError("Glob", pattern, err)
-	}
-
-	// Log access attempt
-	if aud != nil {
-		aud.LogAccess(&audit.AccessEvent{
-			Timestamp:    time.Now(),
-			Operation:    "Glob",
-			Path:         pattern,
-			ResolvedPath: canonicalPattern,
-			Success:      true,
-		})
+		return nil, err
 	}
 
 	// Execute glob
 	matches, err := filepath.Glob(canonicalPattern)
 	if err != nil {
-		// Log error
-		if aud != nil {
-			aud.LogError(&audit.ErrorEvent{
-				Timestamp:   time.Now(),
-				Operation:   "Glob",
-				Path:        canonicalPattern,
-				Error:       err.Error(),
-				ErrorType:   "IOError",
-				Recoverable: false,
-			})
-		}
+		logError(aud, "Glob", canonicalPattern, pattern, err.Error())
 		return nil, sperrors.NewPathError("Glob", pattern, err)
 	}
 
@@ -218,72 +98,17 @@ func Glob(v *validator.Validator, aud audit.Auditor, pattern string) ([]string, 
 // If walkFn returns filepath.SkipDir, Walk skips the directory.
 // If walkFn returns any other error, Walk stops and returns that error.
 func Walk(v *validator.Validator, aud audit.Auditor, root string, walkFn filepath.WalkFunc) error {
-	// Validate root path
-	canonicalRoot, err := v.ValidatePath(root)
+	canonicalRoot, err := validateAndAudit(v, aud, "Walk", root)
 	if err != nil {
-		// Log failed access
-		if aud != nil {
-			aud.LogAccess(&audit.AccessEvent{
-				Timestamp:    time.Now(),
-				Operation:    "Walk",
-				Path:         root,
-				ResolvedPath: "",
-				Success:      false,
-				Error:        err.Error(),
-			})
-		}
-		return sperrors.NewPathError("Walk", root, err)
-	}
-
-	// Log access attempt
-	if aud != nil {
-		aud.LogAccess(&audit.AccessEvent{
-			Timestamp:    time.Now(),
-			Operation:    "Walk",
-			Path:         root,
-			ResolvedPath: canonicalRoot,
-			Success:      true,
-		})
+		return err
 	}
 
 	// Create wrapper function that validates each path
 	baseDir := v.BaseDir()
 	wrappedWalkFn := func(path string, info os.FileInfo, err error) error {
-		// Convert absolute path to relative path from base
-		relPath, relErr := filepath.Rel(baseDir, path)
-		if relErr != nil {
-			// If we can't compute relative path, skip it
-			if info != nil && info.IsDir() {
-				return filepath.SkipDir
-			}
-			return nil
-		}
-
-		// Validate the relative path to ensure it's still within base directory
-		// This provides defense-in-depth against symlink attacks and race conditions
-		validatedPath, valErr := v.ValidatePath(relPath)
-		if valErr != nil {
+		validatedRel := validateWalkPath(v, baseDir, path)
+		if validatedRel == "" {
 			// Path is outside base directory or invalid, skip it
-			if info != nil && info.IsDir() {
-				return filepath.SkipDir
-			}
-			return nil
-		}
-
-		// Convert validated absolute path back to relative
-		validatedRel, relErr := filepath.Rel(baseDir, validatedPath)
-		if relErr != nil {
-			// If we can't compute relative path, skip it
-			if info != nil && info.IsDir() {
-				return filepath.SkipDir
-			}
-			return nil
-		}
-
-		// Additional check: ensure path doesn't escape base directory (starts with ..)
-		// This catches edge cases like "..", "../", "../file", etc.
-		if strings.HasPrefix(validatedRel, "..") {
-			// Skip paths outside base directory
 			if info != nil && info.IsDir() {
 				return filepath.SkipDir
 			}
@@ -297,17 +122,7 @@ func Walk(v *validator.Validator, aud audit.Auditor, root string, walkFn filepat
 	// Execute walk
 	err = filepath.Walk(canonicalRoot, wrappedWalkFn)
 	if err != nil {
-		// Log error
-		if aud != nil {
-			aud.LogError(&audit.ErrorEvent{
-				Timestamp:   time.Now(),
-				Operation:   "Walk",
-				Path:        canonicalRoot,
-				Error:       err.Error(),
-				ErrorType:   "IOError",
-				Recoverable: false,
-			})
-		}
+		logError(aud, "Walk", canonicalRoot, root, err.Error())
 		return sperrors.NewPathError("Walk", root, err)
 	}
 
@@ -320,72 +135,17 @@ func Walk(v *validator.Validator, aud audit.Auditor, root string, walkFn filepat
 // The root path is validated before walking, and the access is audited.
 // All paths passed to walkDirFn are validated to ensure they're within the base directory.
 func WalkDir(v *validator.Validator, aud audit.Auditor, root string, walkDirFn func(path string, d os.DirEntry, err error) error) error {
-	// Validate root path
-	canonicalRoot, err := v.ValidatePath(root)
+	canonicalRoot, err := validateAndAudit(v, aud, "WalkDir", root)
 	if err != nil {
-		// Log failed access
-		if aud != nil {
-			aud.LogAccess(&audit.AccessEvent{
-				Timestamp:    time.Now(),
-				Operation:    "WalkDir",
-				Path:         root,
-				ResolvedPath: "",
-				Success:      false,
-				Error:        err.Error(),
-			})
-		}
-		return sperrors.NewPathError("WalkDir", root, err)
-	}
-
-	// Log access attempt
-	if aud != nil {
-		aud.LogAccess(&audit.AccessEvent{
-			Timestamp:    time.Now(),
-			Operation:    "WalkDir",
-			Path:         root,
-			ResolvedPath: canonicalRoot,
-			Success:      true,
-		})
+		return err
 	}
 
 	// Create wrapper function that validates each path
 	baseDir := v.BaseDir()
 	wrappedWalkDirFn := func(path string, d os.DirEntry, err error) error {
-		// Convert absolute path to relative path from base
-		relPath, relErr := filepath.Rel(baseDir, path)
-		if relErr != nil {
-			// If we can't compute relative path, skip it
-			if d != nil && d.IsDir() {
-				return filepath.SkipDir
-			}
-			return nil
-		}
-
-		// Validate the relative path to ensure it's still within base directory
-		// This provides defense-in-depth against symlink attacks and race conditions
-		validatedPath, valErr := v.ValidatePath(relPath)
-		if valErr != nil {
+		validatedRel := validateWalkPath(v, baseDir, path)
+		if validatedRel == "" {
 			// Path is outside base directory or invalid, skip it
-			if d != nil && d.IsDir() {
-				return filepath.SkipDir
-			}
-			return nil
-		}
-
-		// Convert validated absolute path back to relative
-		validatedRel, relErr := filepath.Rel(baseDir, validatedPath)
-		if relErr != nil {
-			// If we can't compute relative path, skip it
-			if d != nil && d.IsDir() {
-				return filepath.SkipDir
-			}
-			return nil
-		}
-
-		// Additional check: ensure path doesn't escape base directory (starts with ..)
-		// This catches edge cases like "..", "../", "../file", etc.
-		if strings.HasPrefix(validatedRel, "..") {
-			// Skip paths outside base directory
 			if d != nil && d.IsDir() {
 				return filepath.SkipDir
 			}
@@ -399,17 +159,7 @@ func WalkDir(v *validator.Validator, aud audit.Auditor, root string, walkDirFn f
 	// Execute walk
 	err = filepath.WalkDir(canonicalRoot, wrappedWalkDirFn)
 	if err != nil {
-		// Log error
-		if aud != nil {
-			aud.LogError(&audit.ErrorEvent{
-				Timestamp:   time.Now(),
-				Operation:   "WalkDir",
-				Path:        canonicalRoot,
-				Error:       err.Error(),
-				ErrorType:   "IOError",
-				Recoverable: false,
-			})
-		}
+		logError(aud, "WalkDir", canonicalRoot, root, err.Error())
 		return sperrors.NewPathError("WalkDir", root, err)
 	}
 
