@@ -3,6 +3,7 @@ package fileops
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/victoralfred/gowritter/safepath/audit"
@@ -125,7 +126,8 @@ func MkdirAll(v *validator.Validator, aud audit.Auditor, path string, perm os.Fi
 //   - [...] matches any single character in the bracket
 //
 // Example:
-//   matches, err := Glob(v, aud, "*.txt")
+//
+//	matches, err := Glob(v, aud, "*.txt")
 func Glob(v *validator.Validator, aud audit.Auditor, pattern string) ([]string, error) {
 	// Validate pattern path
 	canonicalPattern, err := v.ValidatePath(pattern)
@@ -177,18 +179,33 @@ func Glob(v *validator.Validator, aud audit.Auditor, pattern string) ([]string, 
 	validMatches := make([]string, 0, len(matches))
 
 	for _, match := range matches {
-		// Convert to relative path from base
+		// Convert absolute match to relative path from base
 		rel, err := filepath.Rel(baseDir, match)
 		if err != nil {
 			continue
 		}
 
-		// Skip paths that escape
-		if len(rel) >= 2 && rel[0] == '.' && rel[1] == '.' {
+		// Validate the relative path to ensure it's within base directory
+		// This provides defense-in-depth against symlink attacks and race conditions
+		validatedPath, err := v.ValidatePath(rel)
+		if err != nil {
+			// Skip paths that fail validation (outside base directory)
 			continue
 		}
 
-		validMatches = append(validMatches, rel)
+		// Double-check: ensure validated path is still within base
+		validatedRel, err := filepath.Rel(baseDir, validatedPath)
+		if err != nil {
+			continue
+		}
+
+		// Additional check: skip paths that escape (starts with ..)
+		// This catches edge cases like "..", "../", "../file", etc.
+		if strings.HasPrefix(validatedRel, "..") {
+			continue
+		}
+
+		validMatches = append(validMatches, validatedRel)
 	}
 
 	return validMatches, nil
@@ -232,8 +249,40 @@ func Walk(v *validator.Validator, aud audit.Auditor, root string, walkFn filepat
 	// Create wrapper function that validates each path
 	baseDir := v.BaseDir()
 	wrappedWalkFn := func(path string, info os.FileInfo, err error) error {
-		// Check if path is within base directory
-		if !filepath.HasPrefix(path, baseDir) {
+		// Convert absolute path to relative path from base
+		relPath, relErr := filepath.Rel(baseDir, path)
+		if relErr != nil {
+			// If we can't compute relative path, skip it
+			if info != nil && info.IsDir() {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+
+		// Validate the relative path to ensure it's still within base directory
+		// This provides defense-in-depth against symlink attacks and race conditions
+		validatedPath, valErr := v.ValidatePath(relPath)
+		if valErr != nil {
+			// Path is outside base directory or invalid, skip it
+			if info != nil && info.IsDir() {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+
+		// Convert validated absolute path back to relative
+		validatedRel, relErr := filepath.Rel(baseDir, validatedPath)
+		if relErr != nil {
+			// If we can't compute relative path, skip it
+			if info != nil && info.IsDir() {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+
+		// Additional check: ensure path doesn't escape base directory (starts with ..)
+		// This catches edge cases like "..", "../", "../file", etc.
+		if strings.HasPrefix(validatedRel, "..") {
 			// Skip paths outside base directory
 			if info != nil && info.IsDir() {
 				return filepath.SkipDir
@@ -241,14 +290,8 @@ func Walk(v *validator.Validator, aud audit.Auditor, root string, walkFn filepat
 			return nil
 		}
 
-		// Convert to relative path for user
-		relPath, relErr := filepath.Rel(baseDir, path)
-		if relErr != nil {
-			return relErr
-		}
-
 		// Call user's walk function with relative path
-		return walkFn(relPath, info, err)
+		return walkFn(validatedRel, info, err)
 	}
 
 	// Execute walk
@@ -308,8 +351,40 @@ func WalkDir(v *validator.Validator, aud audit.Auditor, root string, walkDirFn f
 	// Create wrapper function that validates each path
 	baseDir := v.BaseDir()
 	wrappedWalkDirFn := func(path string, d os.DirEntry, err error) error {
-		// Check if path is within base directory
-		if !filepath.HasPrefix(path, baseDir) {
+		// Convert absolute path to relative path from base
+		relPath, relErr := filepath.Rel(baseDir, path)
+		if relErr != nil {
+			// If we can't compute relative path, skip it
+			if d != nil && d.IsDir() {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+
+		// Validate the relative path to ensure it's still within base directory
+		// This provides defense-in-depth against symlink attacks and race conditions
+		validatedPath, valErr := v.ValidatePath(relPath)
+		if valErr != nil {
+			// Path is outside base directory or invalid, skip it
+			if d != nil && d.IsDir() {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+
+		// Convert validated absolute path back to relative
+		validatedRel, relErr := filepath.Rel(baseDir, validatedPath)
+		if relErr != nil {
+			// If we can't compute relative path, skip it
+			if d != nil && d.IsDir() {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+
+		// Additional check: ensure path doesn't escape base directory (starts with ..)
+		// This catches edge cases like "..", "../", "../file", etc.
+		if strings.HasPrefix(validatedRel, "..") {
 			// Skip paths outside base directory
 			if d != nil && d.IsDir() {
 				return filepath.SkipDir
@@ -317,14 +392,8 @@ func WalkDir(v *validator.Validator, aud audit.Auditor, root string, walkDirFn f
 			return nil
 		}
 
-		// Convert to relative path for user
-		relPath, relErr := filepath.Rel(baseDir, path)
-		if relErr != nil {
-			return relErr
-		}
-
 		// Call user's walk function with relative path
-		return walkDirFn(relPath, d, err)
+		return walkDirFn(validatedRel, d, err)
 	}
 
 	// Execute walk
