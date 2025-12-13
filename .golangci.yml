@@ -1,7 +1,7 @@
 version: 2
 run:
   # Explicitly set the targeted Go version to 1.24 to match the CI environment
-  go: '1.24' 
+  go: '1.22'
   modules-download-mode: readonly
   tests: true
   relative-path-mode: cfg
