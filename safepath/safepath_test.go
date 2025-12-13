@@ -463,7 +463,7 @@ func TestWalkDir(t *testing.T) {
 
 	// Walk through SafePath
 	count := 0
-	err = sp.WalkDir(".", func(_ string, d os.DirEntry, err error) error {
+	err = sp.WalkDir(".", func(_ string, _ os.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
