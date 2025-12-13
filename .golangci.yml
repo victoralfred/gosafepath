@@ -1,3 +1,4 @@
+version: 1
 run:
   modules-download-mode: readonly
   tests: true
