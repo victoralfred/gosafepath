@@ -38,6 +38,9 @@ linters:
     depguard:
       rules:
         main:
+          allow:
+            - $gostd
+            - github.com/voseghale/gowritter
           deny:
             - pkg: io/ioutil
               desc: io/ioutil is deprecated, use io or os instead
