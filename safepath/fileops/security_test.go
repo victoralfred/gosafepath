@@ -281,7 +281,7 @@ func TestPathTraversal_GlobPatterns(t *testing.T) {
 	}
 }
 
-// TestPathTraversal_Walk tests walk function with path traversal attempts
+// TestPathTraversal_Walk tests walk function with path traversal attempts.
 func TestPathTraversal_Walk(t *testing.T) {
 	v, aud, tempDir, _, cleanup := setupSecurityTest(t)
 	defer cleanup()
@@ -324,7 +324,7 @@ func TestPathTraversal_Walk(t *testing.T) {
 	}
 }
 
-// TestPathTraversal_WalkDir tests WalkDir function with path traversal attempts
+// TestPathTraversal_WalkDir tests WalkDir function with path traversal attempts.
 func TestPathTraversal_WalkDir(t *testing.T) {
 	v, aud, tempDir, _, cleanup := setupSecurityTest(t)
 	defer cleanup()
@@ -361,7 +361,7 @@ func TestPathTraversal_WalkDir(t *testing.T) {
 	}
 }
 
-// TestEdgeCases_EmptyString tests empty string handling
+// TestEdgeCases_EmptyString tests empty string handling.
 func TestEdgeCases_EmptyString(t *testing.T) {
 	v, aud, _, _, cleanup := setupSecurityTest(t)
 	defer cleanup()
@@ -383,7 +383,7 @@ func TestEdgeCases_EmptyString(t *testing.T) {
 	}
 }
 
-// TestEdgeCases_VeryLongPath tests very long path handling
+// TestEdgeCases_VeryLongPath tests very long path handling.
 func TestEdgeCases_VeryLongPath(t *testing.T) {
 	v, aud, _, _, cleanup := setupSecurityTest(t)
 	defer cleanup()
@@ -399,7 +399,7 @@ func TestEdgeCases_VeryLongPath(t *testing.T) {
 	}
 }
 
-// TestEdgeCases_SpecialCharacters tests special character handling
+// TestEdgeCases_SpecialCharacters tests special character handling.
 func TestEdgeCases_SpecialCharacters(t *testing.T) {
 	v, aud, tempDir, _, cleanup := setupSecurityTest(t)
 	defer cleanup()
@@ -451,7 +451,7 @@ func TestEdgeCases_SpecialCharacters(t *testing.T) {
 	}
 }
 
-// TestEdgeCases_UnicodeFilenames tests Unicode filename handling
+// TestEdgeCases_UnicodeFilenames tests Unicode filename handling.
 func TestEdgeCases_UnicodeFilenames(t *testing.T) {
 	v, aud, tempDir, _, cleanup := setupSecurityTest(t)
 	defer cleanup()
@@ -491,7 +491,7 @@ func TestEdgeCases_UnicodeFilenames(t *testing.T) {
 	}
 }
 
-// TestEdgeCases_ConcurrentOperations tests concurrent file operations
+// TestEdgeCases_ConcurrentOperations tests concurrent file operations.
 func TestEdgeCases_ConcurrentOperations(t *testing.T) {
 	v, aud, tempDir, _, cleanup := setupSecurityTest(t)
 	defer cleanup()
@@ -543,7 +543,7 @@ func TestEdgeCases_ConcurrentOperations(t *testing.T) {
 	}
 }
 
-// TestEdgeCases_RaceCondition tests race conditions with symlinks
+// TestEdgeCases_RaceCondition tests race conditions with symlinks.
 func TestEdgeCases_RaceCondition(t *testing.T) {
 	if runtime.GOOS == windows_os {
 		t.Skip("Symlink tests may not work on Windows")
@@ -580,7 +580,7 @@ func TestEdgeCases_RaceCondition(t *testing.T) {
 	}
 }
 
-// TestEdgeCases_DirectoryTraversal tests directory traversal in various operations
+// TestEdgeCases_DirectoryTraversal tests directory traversal in various operations.
 func TestEdgeCases_DirectoryTraversal(t *testing.T) {
 	v, aud, tempDir, _, cleanup := setupSecurityTest(t)
 	defer cleanup()
@@ -617,7 +617,7 @@ func TestEdgeCases_DirectoryTraversal(t *testing.T) {
 	}
 }
 
-// TestEdgeCases_InvalidUTF8 tests invalid UTF-8 sequences
+// TestEdgeCases_InvalidUTF8 tests invalid UTF-8 sequences.
 func TestEdgeCases_InvalidUTF8(t *testing.T) {
 	v, aud, _, _, cleanup := setupSecurityTest(t)
 	defer cleanup()
@@ -645,7 +645,7 @@ func TestEdgeCases_InvalidUTF8(t *testing.T) {
 	}
 }
 
-// TestEdgeCases_PathSeparatorMixing tests mixing path separators
+// TestEdgeCases_PathSeparatorMixing tests mixing path separators.
 func TestEdgeCases_PathSeparatorMixing(t *testing.T) {
 	v, aud, tempDir, _, cleanup := setupSecurityTest(t)
 	defer cleanup()
@@ -676,7 +676,7 @@ func TestEdgeCases_PathSeparatorMixing(t *testing.T) {
 	}
 }
 
-// TestEdgeCases_RelativePathEdgeCases tests edge cases with relative paths
+// TestEdgeCases_RelativePathEdgeCases tests edge cases with relative paths.
 func TestEdgeCases_RelativePathEdgeCases(t *testing.T) {
 	v, aud, tempDir, _, cleanup := setupSecurityTest(t)
 	defer cleanup()
