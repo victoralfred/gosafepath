@@ -100,7 +100,7 @@ func TestCanonicalize(t *testing.T) {
 			const osWindows = "windows"
 			// Skip Unix absolute path tests on Windows
 			if runtime.GOOS == osWindows &&
-			   (tt.name == "absolute path outside base" || tt.name == "root path") {
+				(tt.name == "absolute path outside base" || tt.name == "root path") {
 				t.Skip("Unix absolute paths are not absolute on Windows")
 			}
 
@@ -606,7 +606,7 @@ func TestCanonicalizeSecurityScenarios(t *testing.T) {
 			const osWindows = "windows"
 			// Skip Unix absolute path tests on Windows (they're treated as relative paths)
 			if runtime.GOOS == osWindows &&
-			   (tt.name == "absolute etc" || tt.name == "absolute root" || tt.name == "absolute tmp") {
+				(tt.name == "absolute etc" || tt.name == "absolute root" || tt.name == "absolute tmp") {
 				t.Skip("Unix absolute paths are not absolute on Windows")
 			}
 
