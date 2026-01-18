@@ -14,9 +14,10 @@ permissions:
 jobs:
   test:
     name: Test
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
         go-version: ['1.22']
 
     steps:
@@ -36,6 +37,7 @@ jobs:
         run: go mod verify
 
       - name: Format check
+        if: matrix.os == 'ubuntu-latest'
         run: |
           if [ "$(gofmt -s -l . | wc -l)" -gt 0 ]; then
             echo "The following files are not formatted:"
@@ -51,6 +53,7 @@ jobs:
         run: go test -v -race -coverprofile=coverage.txt -covermode=atomic ./...
 
       - name: Check test coverage
+        if: matrix.os == 'ubuntu-latest'
         run: |
           go tool cover -func=coverage.txt
           COVERAGE=$(go tool cover -func=coverage.txt | grep total | awk '{print $3}' | sed 's/%//')
@@ -63,6 +66,7 @@ jobs:
           fi
 
       - name: Upload coverage to Codecov
+        if: matrix.os == 'ubuntu-latest'
         uses: codecov/codecov-action@v4
         with:
           files: ./coverage.txt
