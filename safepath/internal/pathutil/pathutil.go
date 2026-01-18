@@ -83,19 +83,32 @@ func IsWithinBase(baseDir, absPath string) bool {
 	baseDir = filepath.Clean(baseDir)
 	absPath = filepath.Clean(absPath)
 
-	// Ensure baseDir ends with separator for accurate prefix matching
-	if !strings.HasSuffix(baseDir, string(filepath.Separator)) {
-		baseDir += string(filepath.Separator)
+	// On Windows, ensure volumes match (C: vs D:, or \\server\share)
+	baseVol := filepath.VolumeName(baseDir)
+	pathVol := filepath.VolumeName(absPath)
+	if baseVol != pathVol {
+		return false
 	}
 
-	// Check if absPath starts with baseDir
-	// Also allow exact match (file at base directory root)
-	if strings.HasPrefix(absPath+string(filepath.Separator), baseDir) {
+	// Use filepath.Rel to determine the relationship
+	// If absPath is within baseDir, Rel returns a path without ".."
+	relPath, err := filepath.Rel(baseDir, absPath)
+	if err != nil {
+		return false
+	}
+
+	// If relative path is ".", absPath equals baseDir
+	if relPath == "." {
 		return true
 	}
 
-	// Check exact match (the base directory itself)
-	return strings.TrimSuffix(absPath, string(filepath.Separator)) == strings.TrimSuffix(baseDir, string(filepath.Separator))
+	// If relative path starts with "..", absPath is outside baseDir
+	if strings.HasPrefix(relPath, ".."+string(filepath.Separator)) || relPath == ".." {
+		return false
+	}
+
+	// Otherwise, absPath is within baseDir
+	return true
 }
 
 // Rel returns a relative path from basepath to targpath.

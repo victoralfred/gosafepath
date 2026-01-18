@@ -606,3 +606,51 @@ func TestCanonicalizeSecurityScenarios(t *testing.T) {
 		})
 	}
 }
+
+func TestCanonicalize_WindowsSecurity(t *testing.T) {
+	if runtime.GOOS != "windows" {
+		t.Skip("Windows-specific security tests")
+	}
+
+	tmpDir := t.TempDir()
+
+	tests := []struct {
+		name    string
+		path    string
+		wantErr error
+	}{
+		// Escape attempts
+		{"escape to drive root", "..\\..\\..\\..\\..\\..\\..", sperrors.ErrPathEscape},
+		{"absolute drive root", "C:\\", sperrors.ErrPathEscape},
+		{"absolute system32", "C:\\Windows\\System32", sperrors.ErrPathEscape},
+
+		// Cross-drive attacks
+		{"different drive D", "D:\\file.txt", sperrors.ErrPathEscape},
+
+		// UNC attacks
+		{"UNC server", "\\\\server\\share\\file", sperrors.ErrPathEscape},
+
+		// Valid paths
+		{"valid relative", "file.txt", nil},
+		{"valid subdir", "subdir\\file.txt", nil},
+		{"valid nested", "sub\\dir\\file.txt", nil},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := Canonicalize(tmpDir, tt.path)
+
+			if tt.wantErr != nil {
+				if err == nil {
+					t.Errorf("Expected error for: %s", tt.path)
+					return
+				}
+				if !errors.Is(err, tt.wantErr) {
+					t.Errorf("Wrong error: got %v, want %v", err, tt.wantErr)
+				}
+			} else if err != nil {
+				t.Errorf("Valid path rejected: %s, error: %v", tt.path, err)
+			}
+		})
+	}
+}

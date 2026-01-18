@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Windows Path Handling** - Fixed drive letter corruption in `IsWithinBase` function (Issue #9)
+  - Replaced string-based prefix matching with `filepath.Rel()` for proper path relationship detection
+  - Added `filepath.VolumeName()` validation to prevent cross-drive escapes on Windows
+  - Fixed path corruption that transformed `C:\` into `\C::` on Windows systems
+  - All file operations now work correctly on Windows with drive letter paths and UNC paths
+  - Added comprehensive Windows-specific tests for drive roots, UNC paths, and cross-drive attacks
+  - Improved security by explicitly validating volume boundaries
+
 ---
 
 ## [1.0.0] - 2025-12-13
