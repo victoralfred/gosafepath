@@ -99,7 +99,8 @@ func TestCanonicalize(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			const osWindows = "windows"
 			// Skip Unix absolute path tests on Windows
-			if runtime.GOOS == osWindows && tt.name == "absolute path outside base" {
+			if runtime.GOOS == osWindows &&
+			   (tt.name == "absolute path outside base" || tt.name == "root path") {
 				t.Skip("Unix absolute paths are not absolute on Windows")
 			}
 
