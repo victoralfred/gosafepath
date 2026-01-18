@@ -48,9 +48,11 @@ jobs:
           fi
 
       - name: Go Vet
+        shell: bash
         run: go vet ./...
 
       - name: Run tests
+        shell: bash
         run: go test -v -race -coverprofile=coverage.txt -covermode=atomic ./...
 
       - name: Check test coverage
