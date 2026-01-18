@@ -7,6 +7,43 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Windows Path Corruption** - Completely resolved drive letter corruption bug (Issue #9) ✅
+  - **Root Cause Fix:** Fixed `ContainsSymlink` function in `validator/symlink.go` (lines 249-304)
+    - Properly initialize Windows paths with volume name (`C:\` instead of just `\`)
+    - Fixed bug where `string(filepath.Separator)` produced invalid root `\` on Windows
+    - Eliminated all `\C::` path corruption errors
+  - **Supporting Fix:** Improved `IsWithinBase` function in `internal/pathutil/pathutil.go`
+    - Replaced string-based prefix matching with `filepath.Rel()` for correct path relationships
+    - Added `filepath.VolumeName()` validation to prevent cross-drive escapes
+  - **Testing:** Added comprehensive Windows-specific tests
+    - Windows unit tests for drive roots, UNC paths, and cross-drive attacks
+    - Integration tests for Windows drive path validation
+    - Security regression tests for Windows path traversal prevention
+  - **CI/CD:** Enhanced pipeline with multi-platform testing
+    - Added Windows test runner to CI (previously Linux-only)
+    - Added macOS test runner for completeness
+    - Fixed PowerShell command parsing issues
+  - **Impact:** All core file operations now work correctly on Windows
+    - ReadFile, WriteFile, Open, Create, Stat, Exists, Mkdir, Remove, Rename, WalkDir all pass
+    - Zero path corruption errors
+    - All OWASP security tests pass on Windows
+
+- **macOS Symlink Detection** - Fixed symlink validation to work with macOS temp directories ✅
+  - **Root Cause:** `ContainsSymlink` was checking entire absolute path from root, including system directories like `/var/folders/` which contain symlinks on macOS
+  - **Solution:** Modified `ContainsSymlink` to only check user-provided relative path components
+    - Now accepts `baseDir` parameter to define the trusted root
+    - Only validates symlinks within the jail directory, not in the baseDir itself
+    - Allows baseDir to be in locations with symlinks (like macOS temp) while still preventing escapes
+  - **Security:** Maintains full security while fixing macOS compatibility
+    - User-provided paths with symlinks are still detected and blocked
+    - Symlink-based jail escapes are still prevented
+    - No security regressions introduced
+  - **Impact:** All tests now pass on macOS
+    - Fixed all file operations on macOS temp directories
+    - Works correctly with macOS system paths containing symlinks
+    - All OWASP security tests pass on macOS
+
 ---
 
 ## [1.0.0] - 2025-12-13

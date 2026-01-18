@@ -7,6 +7,8 @@ import (
 	"testing"
 )
 
+const osWindows = "windows"
+
 func TestHasNullByte(t *testing.T) {
 	tests := []struct {
 		name string
@@ -41,7 +43,7 @@ func TestIsAbsolute(t *testing.T) {
 	}
 
 	// Platform-specific tests
-	if runtime.GOOS == "windows" {
+	if runtime.GOOS == osWindows {
 		tests = append(tests,
 			struct {
 				name string
@@ -272,7 +274,7 @@ func TestNormalizeSeparators(t *testing.T) {
 
 	// Backslash conversion only happens on Windows
 	// On Unix, backslashes are valid filename characters
-	if runtime.GOOS == "windows" {
+	if runtime.GOOS == osWindows {
 		tests = append(tests,
 			struct {
 				name string
@@ -462,6 +464,49 @@ func TestToAbsolute(t *testing.T) {
 			}
 			if err == nil && tt.checkFn != nil && !tt.checkFn(got) {
 				t.Errorf("ToAbsolute(%q, %q) = %q, check failed", tt.baseDir, tt.path, got)
+			}
+		})
+	}
+}
+
+func TestIsWithinBase_Windows(t *testing.T) {
+	if runtime.GOOS != osWindows {
+		t.Skip("Windows-specific tests")
+	}
+
+	tests := []struct {
+		name    string
+		baseDir string
+		absPath string
+		want    bool
+	}{
+		// Drive root cases
+		{"path at drive root", "C:\\", "C:\\file.txt", true},
+		{"base is drive root", "C:\\", "C:\\", true},
+		{"subdir under drive root", "C:\\", "C:\\Users\\test\\file.txt", true},
+
+		// Different drives
+		{"different drives", "C:\\base", "D:\\file.txt", false},
+
+		// Escape attempts
+		{"escape to drive root", "C:\\base", "C:\\", false},
+		{"escape from nested", "C:\\base\\sub", "C:\\base", false},
+
+		// UNC paths
+		{"UNC within base", "\\\\server\\share", "\\\\server\\share\\file.txt", true},
+		{"UNC different share", "\\\\server\\share1", "\\\\server\\share2\\file.txt", false},
+
+		// Mixed separators (normalized by filepath.Clean)
+		{"mixed separators within", "C:\\base", "C:/base/file.txt", true},
+		{"mixed separators escape", "C:\\base", "C:/other/file.txt", false},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := IsWithinBase(tt.baseDir, tt.absPath)
+			if got != tt.want {
+				t.Errorf("IsWithinBase(%q, %q) = %v, want %v",
+					tt.baseDir, tt.absPath, got, tt.want)
 			}
 		})
 	}

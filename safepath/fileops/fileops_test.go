@@ -3,6 +3,7 @@ package fileops
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 
 	"github.com/victoralfred/gowritter/safepath/audit"
@@ -482,6 +483,11 @@ func TestRename(t *testing.T) {
 
 // TestChmod tests Chmod operation.
 func TestChmod(t *testing.T) {
+	const osWindows = "windows"
+	if runtime.GOOS == osWindows {
+		t.Skip("Windows does not support Unix file permissions")
+	}
+
 	v, aud, tempDir, cleanup := setupTest(t)
 	defer cleanup()
 
@@ -580,5 +586,43 @@ func TestWalkDir(t *testing.T) {
 	// Should visit: . (root), a, a/b, root.txt, a/a.txt, a/b/b.txt = 6 entries
 	if count != 6 {
 		t.Errorf("WalkDir visited %d entries, want 6", count)
+	}
+}
+
+const osWindows = "windows"
+
+// TestWriteFile_WindowsDrivePaths tests WriteFile on Windows with drive letter paths.
+func TestWriteFile_WindowsDrivePaths(t *testing.T) {
+	if runtime.GOOS != osWindows {
+		t.Skip("Windows-specific test")
+	}
+
+	tempDir := t.TempDir()
+
+	cfg := config.DefaultConfig()
+	v, err := validator.New(tempDir, cfg)
+	if err != nil {
+		t.Fatalf("Failed to create validator: %v", err)
+	}
+
+	aud := audit.NewNoopAuditor()
+
+	// Test writing to file using relative path
+	testContent := []byte("windows test content")
+	testFile := "test.txt"
+
+	err = WriteFile(v, aud, testFile, testContent, 0600)
+	if err != nil {
+		t.Fatalf("WriteFile failed on Windows: %v", err)
+	}
+
+	// Verify file was written correctly
+	data, err := os.ReadFile(filepath.Join(tempDir, testFile))
+	if err != nil {
+		t.Fatalf("Failed to read written file: %v", err)
+	}
+
+	if string(data) != string(testContent) {
+		t.Errorf("File contains %q, want %q", string(data), string(testContent))
 	}
 }

@@ -97,6 +97,13 @@ func TestCanonicalize(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			const osWindows = "windows"
+			// Skip Unix absolute path tests on Windows
+			if runtime.GOOS == osWindows &&
+				(tt.name == "absolute path outside base" || tt.name == "root path") {
+				t.Skip("Unix absolute paths are not absolute on Windows")
+			}
+
 			result, err := Canonicalize(tt.baseDir, tt.path)
 
 			if tt.wantErr != nil {
@@ -247,6 +254,12 @@ func TestResolveAbsolute(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			const osWindows = "windows"
+			// Skip Unix absolute path tests on Windows
+			if runtime.GOOS == osWindows && tt.name == "absolute path outside base" {
+				t.Skip("Unix absolute paths are not absolute on Windows")
+			}
+
 			result, err := ResolveAbsolute(tt.baseDir, tt.path)
 
 			if tt.wantErr != nil {
@@ -590,6 +603,13 @@ func TestCanonicalizeSecurityScenarios(t *testing.T) {
 
 	for _, tt := range securityTests {
 		t.Run(tt.name, func(t *testing.T) {
+			const osWindows = "windows"
+			// Skip Unix absolute path tests on Windows (they're treated as relative paths)
+			if runtime.GOOS == osWindows &&
+				(tt.name == "absolute etc" || tt.name == "absolute root" || tt.name == "absolute tmp") {
+				t.Skip("Unix absolute paths are not absolute on Windows")
+			}
+
 			_, err := Canonicalize(tmpDir, tt.path)
 
 			if tt.wantErr != nil {
@@ -599,6 +619,55 @@ func TestCanonicalizeSecurityScenarios(t *testing.T) {
 				}
 				if !errors.Is(err, tt.wantErr) {
 					t.Errorf("Wrong error type: got %v, want %v", err, tt.wantErr)
+				}
+			} else if err != nil {
+				t.Errorf("Valid path rejected: %s, error: %v", tt.path, err)
+			}
+		})
+	}
+}
+
+func TestCanonicalize_WindowsSecurity(t *testing.T) {
+	const osWindows = "windows"
+	if runtime.GOOS != osWindows {
+		t.Skip("Windows-specific security tests")
+	}
+
+	tmpDir := t.TempDir()
+
+	tests := []struct {
+		name    string
+		path    string
+		wantErr error
+	}{
+		// Escape attempts
+		{"escape to drive root", "..\\..\\..\\..\\..\\..\\..", sperrors.ErrPathEscape},
+		{"absolute drive root", "C:\\", sperrors.ErrPathEscape},
+		{"absolute system32", "C:\\Windows\\System32", sperrors.ErrPathEscape},
+
+		// Cross-drive attacks
+		{"different drive D", "D:\\file.txt", sperrors.ErrPathEscape},
+
+		// UNC attacks
+		{"UNC server", "\\\\server\\share\\file", sperrors.ErrPathEscape},
+
+		// Valid paths
+		{"valid relative", "file.txt", nil},
+		{"valid subdir", "subdir\\file.txt", nil},
+		{"valid nested", "sub\\dir\\file.txt", nil},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := Canonicalize(tmpDir, tt.path)
+
+			if tt.wantErr != nil {
+				if err == nil {
+					t.Errorf("Expected error for: %s", tt.path)
+					return
+				}
+				if !errors.Is(err, tt.wantErr) {
+					t.Errorf("Wrong error: got %v, want %v", err, tt.wantErr)
 				}
 			} else if err != nil {
 				t.Errorf("Valid path rejected: %s, error: %v", tt.path, err)

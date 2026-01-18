@@ -271,12 +271,12 @@ func (v *Validator) preValidate(path string) error {
 func (v *Validator) validateSymlinks(path string) error {
 	// In strict mode, no symlinks are allowed
 	if v.config.StrictMode {
-		return ValidateNoSymlinks(path)
+		return ValidateNoSymlinks(v.baseDir, path)
 	}
 
 	// If symlinks are not allowed at all
 	if !v.config.AllowSymlinks {
-		hasSymlink, err := ContainsSymlink(path)
+		hasSymlink, err := ContainsSymlink(v.baseDir, path)
 		if err != nil {
 			return err
 		}

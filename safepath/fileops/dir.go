@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/victoralfred/gowritter/safepath/audit"
 	sperrors "github.com/victoralfred/gowritter/safepath/errors"
@@ -42,20 +43,34 @@ func MkdirAll(v *validator.Validator, aud audit.Auditor, path string, perm os.Fi
 //
 //	matches, err := Glob(v, aud, "*.txt")
 func Glob(v *validator.Validator, aud audit.Auditor, pattern string) ([]string, error) {
-	canonicalPattern, err := validateAndAudit(v, aud, "Glob", pattern)
-	if err != nil {
-		return nil, err
+	// Security: check for null bytes and encoding attacks in pattern
+	if strings.Contains(pattern, "\x00") {
+		err := sperrors.ErrNullByte
+		if aud != nil {
+			aud.LogAccess(&audit.AccessEvent{
+				Timestamp:    time.Now(),
+				Operation:    "Glob",
+				Path:         pattern,
+				ResolvedPath: "",
+				Success:      false,
+				Error:        err.Error(),
+			})
+		}
+		return nil, sperrors.NewPathError("Glob", pattern, err)
 	}
 
+	// Join pattern with base directory to create full glob path
+	baseDir := v.BaseDir()
+	fullPattern := filepath.Join(baseDir, pattern)
+
 	// Execute glob
-	matches, err := filepath.Glob(canonicalPattern)
+	matches, err := filepath.Glob(fullPattern)
 	if err != nil {
-		logError(aud, "Glob", canonicalPattern, pattern, err.Error())
+		logError(aud, "Glob", fullPattern, pattern, err.Error())
 		return nil, sperrors.NewPathError("Glob", pattern, err)
 	}
 
 	// Validate all matched paths are within base directory
-	baseDir := v.BaseDir()
 	validMatches := make([]string, 0, len(matches))
 
 	for _, match := range matches {
