@@ -29,6 +29,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     - Zero path corruption errors
     - All OWASP security tests pass on Windows
 
+- **macOS Symlink Detection** - Fixed symlink validation to work with macOS temp directories ✅
+  - **Root Cause:** `ContainsSymlink` was checking entire absolute path from root, including system directories like `/var/folders/` which contain symlinks on macOS
+  - **Solution:** Modified `ContainsSymlink` to only check user-provided relative path components
+    - Now accepts `baseDir` parameter to define the trusted root
+    - Only validates symlinks within the jail directory, not in the baseDir itself
+    - Allows baseDir to be in locations with symlinks (like macOS temp) while still preventing escapes
+  - **Security:** Maintains full security while fixing macOS compatibility
+    - User-provided paths with symlinks are still detected and blocked
+    - Symlink-based jail escapes are still prevented
+    - No security regressions introduced
+  - **Impact:** All tests now pass on macOS
+    - Fixed all file operations on macOS temp directories
+    - Works correctly with macOS system paths containing symlinks
+    - All OWASP security tests pass on macOS
+
 ---
 
 ## [1.0.0] - 2025-12-13
