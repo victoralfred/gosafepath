@@ -251,7 +251,7 @@ func ContainsSymlink(path string) (bool, error) {
 	path = filepath.Clean(path)
 
 	// Start from root and check each component
-	current := string(filepath.Separator)
+	var current string
 	if !filepath.IsAbs(path) {
 		// For relative paths, start from current directory
 		cwd, err := os.Getwd()
@@ -260,12 +260,27 @@ func ContainsSymlink(path string) (bool, error) {
 		}
 		current = cwd
 		path = filepath.Join(current, path)
+	} else {
+		// For absolute paths, start with the volume name (e.g., "C:" on Windows, "" on Unix)
+		vol := filepath.VolumeName(path)
+		if vol != "" {
+			// Windows: start with volume + separator (e.g., "C:\")
+			current = vol + string(filepath.Separator)
+		} else {
+			// Unix: start with root separator
+			current = string(filepath.Separator)
+		}
 	}
 
 	components := pathutil.SplitPath(path)
 
 	for _, component := range components {
 		if component == "" || component == "." {
+			continue
+		}
+
+		// On Windows, skip the volume name component if we've already started with it
+		if filepath.VolumeName(path) != "" && component == filepath.VolumeName(path) {
 			continue
 		}
 
