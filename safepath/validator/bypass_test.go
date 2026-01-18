@@ -2,6 +2,7 @@ package validator
 
 import (
 	"errors"
+	"path/filepath"
 	"testing"
 
 	sperrors "github.com/victoralfred/gowritter/safepath/errors"
@@ -234,7 +235,7 @@ func TestNormalizeAndValidate(t *testing.T) {
 	}{
 		{"clean path", "file.txt", "file.txt", false},
 		{"path with dots", "./file.txt", "file.txt", false},
-		{"path with redundant separators", "path//to/file", "path/to/file", false},
+		{"path with redundant separators", "path//to/file", filepath.Join("path", "to", "file"), false},
 		{"null byte attack", "file\x00.txt", "", true},
 		{"URL encoded attack", "%2e%2e%2f", "", true},
 		{"Unicode attack", "file\uff0etxt", "", true},

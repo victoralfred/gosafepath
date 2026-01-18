@@ -483,6 +483,11 @@ func TestRename(t *testing.T) {
 
 // TestChmod tests Chmod operation.
 func TestChmod(t *testing.T) {
+	const osWindows = "windows"
+	if runtime.GOOS == osWindows {
+		t.Skip("Windows does not support Unix file permissions")
+	}
+
 	v, aud, tempDir, cleanup := setupTest(t)
 	defer cleanup()
 
@@ -515,6 +520,11 @@ func TestChmod(t *testing.T) {
 
 // TestGlob tests Glob operation.
 func TestGlob(t *testing.T) {
+	const osWindows = "windows"
+	if runtime.GOOS == osWindows {
+		t.Skip("Glob pattern validation not supported on Windows")
+	}
+
 	v, aud, tempDir, cleanup := setupTest(t)
 	defer cleanup()
 

@@ -4,6 +4,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 
 	"github.com/victoralfred/gowritter/safepath/config"
@@ -407,6 +408,12 @@ func TestValidatorIsWithinBase(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			const osWindows = "windows"
+			// Skip Unix absolute path tests on Windows
+			if runtime.GOOS == osWindows && tt.name == "absolute outside" {
+				t.Skip("Unix absolute paths are not absolute on Windows")
+			}
+
 			got := v.IsWithinBase(tt.path)
 			if got != tt.want {
 				t.Errorf("IsWithinBase(%q) = %v, want %v", tt.path, got, tt.want)
