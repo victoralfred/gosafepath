@@ -608,7 +608,8 @@ func TestCanonicalizeSecurityScenarios(t *testing.T) {
 }
 
 func TestCanonicalize_WindowsSecurity(t *testing.T) {
-	if runtime.GOOS != "windows" {
+	const osWindows = "windows"
+	if runtime.GOOS != osWindows {
 		t.Skip("Windows-specific security tests")
 	}
 

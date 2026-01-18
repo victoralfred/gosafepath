@@ -584,9 +584,11 @@ func TestWalkDir(t *testing.T) {
 	}
 }
 
+const osWindows = "windows"
+
 // TestWriteFile_WindowsDrivePaths tests WriteFile on Windows with drive letter paths.
 func TestWriteFile_WindowsDrivePaths(t *testing.T) {
-	if runtime.GOOS != "windows" {
+	if runtime.GOOS != osWindows {
 		t.Skip("Windows-specific test")
 	}
 

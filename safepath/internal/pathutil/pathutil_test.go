@@ -7,6 +7,8 @@ import (
 	"testing"
 )
 
+const osWindows = "windows"
+
 func TestHasNullByte(t *testing.T) {
 	tests := []struct {
 		name string
@@ -41,7 +43,7 @@ func TestIsAbsolute(t *testing.T) {
 	}
 
 	// Platform-specific tests
-	if runtime.GOOS == "windows" {
+	if runtime.GOOS == osWindows {
 		tests = append(tests,
 			struct {
 				name string
@@ -272,7 +274,7 @@ func TestNormalizeSeparators(t *testing.T) {
 
 	// Backslash conversion only happens on Windows
 	// On Unix, backslashes are valid filename characters
-	if runtime.GOOS == "windows" {
+	if runtime.GOOS == osWindows {
 		tests = append(tests,
 			struct {
 				name string
@@ -468,7 +470,7 @@ func TestToAbsolute(t *testing.T) {
 }
 
 func TestIsWithinBase_Windows(t *testing.T) {
-	if runtime.GOOS != "windows" {
+	if runtime.GOOS != osWindows {
 		t.Skip("Windows-specific tests")
 	}
 
