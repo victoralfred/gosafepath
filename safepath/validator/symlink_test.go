@@ -501,7 +501,7 @@ func TestContainsSymlink(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got, err := ContainsSymlink(tt.path)
+			got, err := ContainsSymlink(jailDir, tt.path)
 			if (err != nil) != tt.wantErr {
 				t.Errorf("ContainsSymlink() error = %v, wantErr %v", err, tt.wantErr)
 				return
@@ -549,7 +549,7 @@ func TestValidateNoSymlinks(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			err := ValidateNoSymlinks(tt.path)
+			err := ValidateNoSymlinks(jailDir, tt.path)
 			if (err != nil) != tt.wantErr {
 				t.Errorf("ValidateNoSymlinks() error = %v, wantErr %v", err, tt.wantErr)
 			}

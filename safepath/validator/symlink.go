@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
 	sperrors "github.com/victoralfred/gowritter/safepath/errors"
 	"github.com/victoralfred/gowritter/safepath/internal/pathutil"
@@ -241,46 +242,43 @@ func ResolveSymlinkSafe(baseDir, path string) (string, error) {
 	return absoluteTarget, nil
 }
 
-// ContainsSymlink checks if any component in the path is a symlink.
+// ContainsSymlink checks if any component in the path (relative to baseDir) is a symlink.
 // This walks through each path component and checks if it's a symlink.
 //
-// Returns true if any component is a symlink, false otherwise.
+// The baseDir itself is not checked for symlinks - only the components within it.
+// This allows the baseDir to be in a location with symlinks (like macOS /var/folders).
+//
+// Returns true if any component relative to baseDir is a symlink, false otherwise.
 // This is useful for strict mode where symlinks are completely disallowed.
-func ContainsSymlink(path string) (bool, error) {
-	// Clean the path
+func ContainsSymlink(baseDir, path string) (bool, error) {
+	// Clean paths
+	baseDir = filepath.Clean(baseDir)
 	path = filepath.Clean(path)
 
-	// Start from root and check each component
-	var current string
-	if !filepath.IsAbs(path) {
-		// For relative paths, start from current directory
-		cwd, err := os.Getwd()
+	// Get the relative portion of the path
+	var relPath string
+	if filepath.IsAbs(path) {
+		var err error
+		relPath, err = filepath.Rel(baseDir, path)
 		if err != nil {
+			// Path is not relative to baseDir
 			return false, err
 		}
-		current = cwd
-		path = filepath.Join(current, path)
 	} else {
-		// For absolute paths, start with the volume name (e.g., "C:" on Windows, "" on Unix)
-		vol := filepath.VolumeName(path)
-		if vol != "" {
-			// Windows: start with volume + separator (e.g., "C:\")
-			current = vol + string(filepath.Separator)
-		} else {
-			// Unix: start with root separator
-			current = string(filepath.Separator)
-		}
+		relPath = path
 	}
 
-	components := pathutil.SplitPath(path)
+	// If the relative path escapes baseDir (starts with ..), we can't check it
+	if strings.HasPrefix(relPath, "..") {
+		return false, fmt.Errorf("path escapes baseDir")
+	}
+
+	// Start from baseDir and check each component of the relative path
+	current := baseDir
+	components := pathutil.SplitPath(relPath)
 
 	for _, component := range components {
 		if component == "" || component == "." {
-			continue
-		}
-
-		// On Windows, skip the volume name component if we've already started with it
-		if filepath.VolumeName(path) != "" && component == filepath.VolumeName(path) {
 			continue
 		}
 
@@ -303,12 +301,12 @@ func ContainsSymlink(path string) (bool, error) {
 	return false, nil
 }
 
-// ValidateNoSymlinks validates that a path contains no symlinks.
+// ValidateNoSymlinks validates that a path contains no symlinks relative to baseDir.
 // This is used in strict mode where symlinks are completely disallowed.
 //
-// Returns an error if any component in the path is a symlink.
-func ValidateNoSymlinks(path string) error {
-	hasSymlink, err := ContainsSymlink(path)
+// Returns an error if any component in the path (relative to baseDir) is a symlink.
+func ValidateNoSymlinks(baseDir, path string) error {
+	hasSymlink, err := ContainsSymlink(baseDir, path)
 	if err != nil {
 		return sperrors.NewPathError("ValidateNoSymlinks", path, err)
 	}
